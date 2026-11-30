@@ -5,7 +5,19 @@ import re
 import shutil
 import subprocess
 import tempfile
+import base64
 from pathlib import Path
+
+
+def render_photo_html(photo_path: str | Path | None, alt_text: str) -> str:
+    if not photo_path:
+        return ""
+    p = Path(photo_path).expanduser()
+    if not p.is_file():
+        return ""
+    mime = "image/jpeg" if p.suffix.lower() in {".jpg", ".jpeg"} else f"image/{p.suffix.lstrip('.').lower() or 'png'}"
+    b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+    return f'<div class="photo-box"><img src="data:{mime};base64,{b64}" alt="{alt_text}"></div>'
 
 
 def _norm_tag(tag: str) -> str:
@@ -227,6 +239,7 @@ def render_html(
     limits: dict,
     unfiltered: bool = False,
     manual_selection: dict | None = None,
+    photo_path: str | Path | None = None,
 ) -> str:
     personal = cv.get("personal", {})
     contact = personal.get("contact", {})
@@ -302,19 +315,29 @@ def render_html(
         skills,
         ["frameworks_protocols_and_architecture"],
         weights,
-        limit=docs_limit,
+docs_limit,
         used_names=used_skill_names,
+    )
+    
+    name_str = _clean_text(personal.get("full_name", ""))
+    resolved_photo = photo_path or personal.get("photo") or cv.get("photo")
+    target_role = _clean_text(
+        prof.get("target_role")
+        or personal.get("target_role")
+        or cv.get("meta", {}).get("target_role")
+        or ""
     )
 
     replacements = {
-        "{{NAME}}": _clean_text(personal.get("full_name", "")),
+        "{{NAME}}": name_str,
         "{{LOCATION}}": location_str,
+        "{{COUNTRY}}": _clean_text(addr.get("country") or "Germany"),
         "{{PHONE}}": _clean_text(contact.get("phone", "")),
         "{{EMAIL}}": _clean_text(contact.get("email", "")),
         "{{GITHUB}}": _clean_text(links.get("github") or ""),
         "{{VIDEO}}": _clean_text(links.get("youtube_film_collab") or ""),
         "{{LICENSE}}": license_str,
-        "{{TARGET_ROLE}}": "" if (unfiltered or is_manual) else _clean_text(prof.get("target_role", "")),
+        "{{TARGET_ROLE}}": target_role,
         "{{EDUCATION_HTML}}": render_table_rows(edu_items, "education", weights),
         "{{EXPERIENCE_HTML}}": render_table_rows(exp_items, "experience", weights),
         "{{PROJECTS_HTML}}": render_table_rows(proj_items, "projects", weights),
@@ -323,12 +346,8 @@ def render_html(
         "{{SKILLS_TECH}}": skills_tech,
         "{{SKILLS_DOCS}}": skills_docs,
         "{{SKILLS_LANG}}": _format_languages(skills),
+        "{{PHOTO_HTML}}": render_photo_html(resolved_photo, name_str),
     }
-
-    out = template_str
-    for key, val in replacements.items():
-        out = out.replace(key, str(val))
-    return out
 
     out = template_str
     for key, val in replacements.items():
@@ -414,6 +433,7 @@ def main() -> None:
         action="store_true",
         help="Nur manuell markierte Einträge aus manual_selection verwenden",
     )
+    parser.add_argument("--photo", default="out/photo.jpg", help="Pfad zum Foto für die Einbettung im CV")
     args = parser.parse_args()
 
     cv_path = Path(args.cv)
@@ -445,6 +465,7 @@ def main() -> None:
         limits,
         unfiltered=args.all,
         manual_selection=cv.get("manual_selection") if args.manual else None,
+        photo_path=args.photo,
     )
     html_file = out_dir / "cv.html"
     pdf_file = out_dir / "cv.pdf"

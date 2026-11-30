@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  body {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 9.2pt;
+    line-height: 1.52;
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+  .term-header {
+    background: #f0f9ff;
+    color: #0f172a;
+    padding: 10px 14px;
+    border-radius: 4px;
+    border: 1px solid #bae6fd;
+    border-left: 4px solid #0284c7;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .term-main {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .prompt { color: #0284c7; font-weight: 700; }
+  .cmd { color: #0f172a; }
+  .name { font-size: 16pt; font-weight: 700; color: #0c4a6e; margin: 4px 0 2px 0; }
+  .role { color: #0369a1; font-size: 9.4pt; margin-bottom: 5px; }
+  .meta { font-size: 8.2pt; color: #0f172a; line-height: 1.5; word-break: break-word; }
+  .meta a { color: #0f172a; text-decoration: none; }
+  .photo-box {
+    flex: 0 0 auto;
+    width: 150px;
+    height: 150px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #93c5fd;
+    background: #e0f2fe;
+  }
+  .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  h2 {
+    font-size: 9pt;
+    color: #0c4a6e;
+    background: #e0f2fe;
+    border-left: 3px solid #0284c7;
+    padding: 4px 9px;
+    margin: 12px 0 7px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    page-break-after: avoid;
+  }
+  .row-tbl {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    page-break-inside: avoid;
+  }
+  .col-date {
+    width: 118px;
+    vertical-align: top;
+    padding-right: 10px;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 8.3pt;
+    line-height: 1.45;
+  }
+  .col-body {
+    vertical-align: top;
+    padding-left: 9px;
+    border-left: 1px dashed #cbd5e1;
+    min-width: 0;
+  }
+  .title { font-weight: 700; color: #0f172a; }
+  .org { color: #475569; font-weight: 400; }
+  .summary { margin: 3px 0 0 0; color: #1e293b; font-size: 8.7pt; line-height: 1.48; }
+  ul { margin: 3px 0 0 0; padding-left: 16px; }
+  li { margin-bottom: 2px; color: #1e293b; }
+  .note {
+    margin-top: 6px;
+    padding: 5px 9px;
+    background: #f8fafc;
+    border-left: 2px solid #7dd3fc;
+    color: #475569;
+    font-size: 8.3pt;
+    line-height: 1.45;
+  }
+  .skill-tbl {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .skill-tbl td {
+    padding: 3.5px 6px;
+    vertical-align: top;
+    font-size: 8.6pt;
+    line-height: 1.48;
+  }
+  .skill-key {
+    width: 195px;
+    font-weight: 700;
+    color: #0c4a6e;
+  }
+</style>
+</head>
+<body>
+  <div class="term-header">
+    <div class="term-main">
+      <div><span class="prompt">vlad@hs-fulda</span>:<span style="color:#0369a1;">~/cv</span>$ <span class="cmd">cat profile.info</span></div>
+      <div class="name">{{NAME}}</div>
+      <div class="role">&gt; {{TARGET_ROLE}}</div>
+      <div class="meta">
+        Address: {{LOCATION}}, {{COUNTRY}}<br>
+        Phone: {{PHONE}}<br>
+        Email: {{EMAIL}}<br>
+        GitHub: {{GITHUB}}
+      </div>
+    </div>
+    {{PHOTO_HTML}}
+  </div>
+
+  <h2># 01_education</h2>
+  {{EDUCATION_HTML}}
+
+  <h2># 02_experience</h2>
+  {{EXPERIENCE_HTML}}
+
+  <h2># 03_selected_projects</h2>
+  {{PROJECTS_HTML}}
+  <div class="note">// {{PROJECTS_NOTE}}</div>
+
+  <h2># 04_skills_and_languages</h2>
+  <table class="skill-tbl">
+    <tr><td class="skill-key">[media &amp; hci]</td><td>{{SKILLS_MEDIA}}</td></tr>
+    <tr><td class="skill-key">[systems &amp; code]</td><td>{{SKILLS_TECH}}</td></tr>
+    <tr><td class="skill-key">[docs &amp; workflows]</td><td>{{SKILLS_DOCS}}</td></tr>
+    <tr><td class="skill-key">[languages]</td><td>{{SKILLS_LANG}}</td></tr>
+  </table>
+</body>
+</html>
