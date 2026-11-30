@@ -1,64 +1,46 @@
 # typoCV
 
-A lightweight, plain-text CV generator and editor built around a single structured JSON source. Instead of maintaining multiple divergent resume files, `typoCV` uses weighted tag profiles ("lenses") and modular HTML/CSS templates to render tailored PDF resumes on demand.
+A lightweight, data-sovereign resume and portfolio compiler that separates structured career data from layout and presentation. Built around a clean JavaScript core so the same data and selection engine can run locally on desktop and mobile devices without heavy runtimes or mandatory cloud dependencies.
+
+## Overview
+
+- **Single Source of Truth:** Store education, experience, projects, skills, and achievements once in a structured JSON dataset ([`docs/cv-schema.json`](./docs/cv-schema.json) as reference schema) with stable IDs, tags, and visibility flags.
+
+- **Local-First & Isolated:** Keep personal data in `user/` offline on the user's device, cleanly separated from templates, presets, rendering logic, and platform shells. Detailed design and runtime boundaries live in [`docs/architecture.md`](./docs/architecture.md).
+
+## Planned Tech Stack
+
+- **Core Logic & Scripting:** Vanilla **JavaScript** (designed to stay lightweight and adaptable across environments, with optional future adoption of **TypeScript**).
+
+- **Desktop & Mobile Shells:** Lightweight platform wrappers targeting desktop (Linux, macOS, Windows) and mobile (Android, iOS/iPadOS), with room for a minimal "lite" UI on constrained hardware.
+
+- **Templates & Document Export:** HTML/CSS templates (starting with 1–2 reliable layouts) rendered locally to PDF via headless browser / print-to-PDF or local export tools, plus static web output for portfolios.
+
+- **Storage:** Local JSON storage on disk or device storage by default; optional self-hosted server later for account sync and paid portfolio hosting.
+
+- **Optional AI Layer (Later Stage):** Privacy-aware text refinement using open-source models (such as Mistral or Llama) only after client-side redaction of personal identifiers.
 
 ## Features
 
-- **Single Source of Truth:** Store education, experience, projects and skills once in JSON with priority levels, tags, and visibility flags.
-- **Role-Based Lenses:** Filter and rank entries dynamically via JSON profiles (`profiles/`) or render the complete unfiltered dataset with `--all`.
-- **Decoupled Architecture:** `CvStore` handles data persistence and build orchestration independently of the interactive `tkinter` GUI and CLI frontends.
-- **Zero Heavy Dependencies:** Runs on standard Python 3 and exports PDFs via headless browser (`chromium`/`firefox`) or `weasyprint`.
+- **Structured Career Database:** Maintain a single JSON source of truth across career sections with tags (`#backend`, `#design`, `#management`, etc.) and visibility controls.
+
+- **Fast Manual Assembly:** Filter and assemble tailored CVs from one dataset by selecting relevant tags, target roles, or specific items, including a fast workflow for urgent applications.
+
+- **Portfolio & Multi-Format Output:** Generate clean PDFs locally without paywalls and derive minimal web/portfolio views from the same underlying data.
 
 ## Project Structure
 
-- `build_cv.py` — Core scoring, filtering, HTML rendering, and PDF export pipeline.
-- `edit_cv.py` — GUI (`--ui gui`) and CLI (`--ui cli`) editor for managing CV entries and triggering builds.
-- `cv.example.json` — Anonymized sample dataset following the established JSON schema.
-- `profiles/` — Tag weightings and section limits for specific target roles.
-- `templates/` — Print-ready HTML/CSS layouts (`swiss_grid`, `tty_term`, `editorial_folio`, etc.).
+```text
+typoCV/
+├── core/            # Planned JS core: schema checks, tag/ID selection, localization, HTML/Portfolio builders
+├── user/            # User CV data (local/git-ignored) & outputs
+├── presets/         # Optional reusable tag filters or starter presets
+├── templates/       # Focused HTML/CSS templates
+├── apps/            # Platform wrappers (CLI / desktop / mobile interfaces)
+└── docs/            # Architecture notes, roadmap, and design decisions
+```
 
-## Quick Start
+## Version History
 
-1. Copy the example dataset to create your local working file (ignored by Git):
-
-   ```bash
-   cp cv.example.json master_cv_0.5.0.json
-   ```
-
-2. Launch the interactive editor (GUI by default):
-
-   ```bash
-   python3 edit_cv.py --cv master_cv_0.5.0.json
-   ```
-
-3. Or build a PDF directly from the command line:
-
-   ```bash
-   python3 build_cv.py --cv master_cv_0.5.0.json --profile profiles/python_tooling_demo.json --template swiss_grid
-   ```
-
-## Roadmap & Future Tasks
-
-- [ ] **Editors:** Dedicated editors for profiles ("lenses"), visual themes/templates, and direct post-build adjustments on the resulting resume.
-
-- [ ] **Interview Mascots:** Adding interactive mascots/characters to guide data collection and questionnaire-based entry creation.
-
-- [ ] **Workflow Modes:** Manual intuitive editing (with and without optional AI assistance) alongside an emergency "due yesterday" fast-track mode.
-
-- [ ] **Dates & Deadlines:** Tracking application dates, deadlines, and reminders.
-
-- [ ] **Cross-Platform Apps & AI Styling:** Evolving toward desktop (likely Java) and mobile (likely Kotlin) applications with optional AI-assisted styling integrations (with optional local setup and cloud ).
-
-## Weighting System & Profile Intuitiveness
-
-*Documentation in progress — outlining how tag weights, priority levels, and section limits interact.*
-
-## Vision
-
-Freeing up human time and energy from repetitive bureaucratic formatting.
-
-Keeping tools straightforward, self-directed, and in service of people rather than busywork.
-
-## License
-
-This project is licensed under the [MIT License](license.md).
+- [x] `v0.5.0-proto` - Python Prototype with AI-generated Templates
+- [ ] `v0.6.0-core` - 

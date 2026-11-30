@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "defaultLanguage": "en",
+  "roleStrategy": "override | append",
+  "basics": {
+    "fullName": "Maksym Koval",
+    "currentRole": "B.Sc. Student — Applied Computer Science",
+    "phone": "+49 170 0000000",
+    "email": "maksym@example.org",
+    "photo": {
+      "path": "media/portrait.jpg",
+      "alt": "Portrait"
+    },
+    "address": {
+      "street": "Musterstrasse 1",
+      "postalCode": "36100",
+      "city": "Petersberg",
+      "region": "Hesse",
+      "country": "Germany"
+    },
+    "links": {
+      "github": "https://github.com/example",
+      "linkedin": "https://linkedin.com/in/example",
+      "portfolio": "https://example.org",
+      "custom": []
+    }
+  },
+  "experience": [
+    {
+      "id": "exp-student-dev",
+      "visible": true,
+      "tags": ["backend", "tooling", "linux"],
+      "role": "Working Student — Software & Tooling",
+      "organization": "Regional Tech GmbH",
+      "period": "2025 – present",
+      "location": "Fulda",
+      "highlights": [
+        "Automated internal data checks and built small CLI utilities.",
+        "Maintained JSON validation scripts and documentation."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-hs-fulda",
+      "visible": true,
+      "tags": ["cs", "media"],
+      "degree": "B.Sc. Applied Computer Science",
+      "institution": "Hochschule Fulda",
+      "period": "2023 – present",
+      "location": "Fulda",
+      "details": [
+        "Focus on software engineering and human-computer interaction."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-typocv",
+      "visible": true,
+      "tags": ["js", "compiler", "portfolio"],
+      "title": "typoCV",
+      "period": "2026",
+      "highlights": [
+        "Separates structured career data from layout templates.",
+        "Exports clean print layouts without manual drag-and-drop."
+      ],
+      "links": [
+        {
+          "label": "Repository",
+          "url": "https://github.com/example/typocv"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill-js",
+      "visible": true,
+      "tags": ["js", "web", "frontend"],
+      "name": "JavaScript",
+      "group": "Programming Languages"
+    },
+    {
+      "id": "skill-linux",
+      "visible": true,
+      "tags": ["linux", "cli", "tooling"],
+      "name": "Linux & CLI",
+      "group": "Environment & Systems"
+    }
+  ],
+  "languages": [
+    {
+      "id": "lang-de",
+      "visible": true,
+      "tags": ["languages"],
+      "name": "German",
+      "level": "B2 / C1"
+    },
+    {
+      "id": "lang-en",
+      "visible": true,
+      "tags": ["languages"],
+      "name": "English",
+      "level": "C1"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-drivers-license",
+      "visible": true,
+      "tags": ["mobility", "license"],
+      "category": "license",
+      "title": "Class B Driver's License",
+      "issuer": "Germany",
+      "date": "2026"
+    },
+    {
+      "id": "ach-course-01",
+      "visible": true,
+      "tags": ["course", "cs"],
+      "category": "course",
+      "title": "Distributed Systems — Online Course",
+      "issuer": "University / Platform",
+      "date": "2026"
+    }
+  ]
+}

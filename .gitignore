@@ -1,12 +1,5 @@
-# Personal CV data & backups
-master_cv*.json
-!cv.example.json
-*.bak
-*.tmp
-profiles/media_praktikum_de.json
-
-# Build outputs
-out/
+# User data
+user/
 *.pdf
 *.html
 !templates/*.html
