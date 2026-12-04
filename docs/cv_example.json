@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "locale": "en",
+  "basics": {
+    "fullName": "Alex Example",
+    "currentRole": "Junior Software Developer",
+    "email": "alex@example.org",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/alex-example"
+      }
+    ]
+  },
+  "experience": [
+    {
+      "id": "exp-01",
+      "visible": true,
+      "tags": ["js", "tooling"],
+      "role": "Software Intern",
+      "organization": "Example Labs",
+      "date": "2025 – 2026",
+      "highlights": [
+        "Built small CLI scripts for data checks."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-01",
+      "visible": true,
+      "tags": ["cs"],
+      "degree": "B.Sc. Computer Science",
+      "institution": "Example University",
+      "date": "2023 – present"
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-01",
+      "visible": true,
+      "tags": ["js"],
+      "title": "Sample CLI Tool",
+      "date": "2026",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/alex-example/sample-cli"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill-01",
+      "visible": true,
+      "tags": ["js"],
+      "name": "JavaScript",
+      "group": "Languages"
+    }
+  ],
+  "languages": [
+    {
+      "id": "lang-01",
+      "visible": true,
+      "tags": ["languages"],
+      "name": "English",
+      "level": "B2"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-01",
+      "visible": true,
+      "tags": ["course"],
+      "category": "course",
+      "title": "Web Fundamentals",
+      "date": "2025"
+    }
+  ]
+}

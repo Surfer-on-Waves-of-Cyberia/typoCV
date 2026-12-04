@@ -4,8 +4,8 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 
 ## Phase 1: Schema & Core Selection Engine (v0.6.0)
 
-- [ ] Form the documentation layer for future development.
-- [ ] Finalize and add the reference schema in [`docs/cv-schema.json`](./cv-schema.json).
+- [x] Form the documentation layer for future development.
+- [x] Finalize the reference schema in [`core/cv_schema.js`](../core/cv_schema.js) and add an example json [`docs/cv_example.json`](./cv_example.json).
 - [ ] Configure `.gitignore` and local `user/` directory structure so local data and outputs stay isolated.
 - [ ] Implement the schema validation module in `core/`.
 - [ ] Implement default visibility (`visible`) selection in `core/`.
