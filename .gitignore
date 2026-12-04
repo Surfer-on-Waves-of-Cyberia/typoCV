@@ -1,5 +1,4 @@
-# User data
-user/
+# Compiled outputs
 *.pdf
 *.html
 !templates/*.html
@@ -11,3 +10,17 @@ __pycache__/
 venv/
 .DS_Store
 *~
+
+# Node / tooling
+node_modules/
+npm-debug.log*
+
+# typoCV local user data & build outputs
+user/*
+!user/.gitkeep
+!user/media/
+user/media/*
+!user/media/.gitkeep
+!user/output/
+user/output/*
+!user/output/.gitkeep
