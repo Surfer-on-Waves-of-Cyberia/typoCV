@@ -15,6 +15,9 @@ When no tag buttons are selected:
 When the user activates one or more tag buttons:
 
 - Matching uses **OR** logic: an entry matches if it contains **at least one** selected tag.
+- **Behavior when no tags are passed (`tags: []` or `tags` omitted / empty):** Tag filtering is inactive (falls back to default `visible` filtering behavior).
+- **Behavior when an item has no tags (`tags` array is missing or empty):** An item with no tags cannot match any active tag filter and will therefore not be selected via tag filtering (unless overridden later in Phase 1 Step 3).
+- **Interaction with `visible`:** When tag filtering is active (non-empty tag array provided), an item is included if `visible === true` **and** its `tags` array contains at least one of the active filter tags.
 - Tag selection acts as an optional helper on top of the dataset and prevents no manual adjustments.
 
 ## 3. Manual Overrides (Per-Item Control)

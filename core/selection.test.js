@@ -31,3 +31,51 @@ test('selectVisible works correctly with docs/cv_example.json dataset structure'
   assert.strictEqual(filteredResult.skills.length, 0);
   assert.strictEqual(filteredResult.education.length, 1);
 });
+
+test('selectVisible handles optional OR-tag filtering correctly', () => {
+  // 1. No tags option or empty tags array -> fallback to default visible behavior
+  const defaultResult = selectVisible(exampleData, { tags: [] });
+  assert.strictEqual(defaultResult.experience.length, 1);
+  assert.strictEqual(defaultResult.education.length, 1);
+
+  // 2. Matching single active tag ('js') present in experience, projects, skills
+  const jsResult = selectVisible(exampleData, { tags: ['js'] });
+  assert.strictEqual(jsResult.experience.length, 1); // tags: ["js", "tooling"]
+  assert.strictEqual(jsResult.projects.length, 1);   // tags: ["js"]
+  assert.strictEqual(jsResult.skills.length, 1);     // tags: ["js"]
+  assert.strictEqual(jsResult.education.length, 0);  // tags: ["cs"]
+  assert.strictEqual(jsResult.languages.length, 0);  // tags: ["languages"]
+
+  // 3. Matching multiple OR tags ('cs' or 'languages')
+  const multiResult = selectVisible(exampleData, { tags: ['cs', 'languages'] });
+  assert.strictEqual(multiResult.education.length, 1);
+  assert.strictEqual(multiResult.languages.length, 1);
+  assert.strictEqual(multiResult.experience.length, 0);
+
+  // 4. Non-matching tags
+  const noneResult = selectVisible(exampleData, { tags: ['nonexistent'] });
+  assert.strictEqual(noneResult.experience.length, 0);
+  assert.strictEqual(noneResult.education.length, 0);
+
+  // 5. Synthetic edge case fixture testing interaction with visible and missing tags
+  const syntheticFixture = {
+    schemaVersion: 1,
+    locale: 'en',
+    basics: { fullName: 'Test' },
+    experience: [
+      { id: 'e1', visible: true, tags: ['frontend'], role: 'A' }, // matches active tag 'frontend'
+      { id: 'e2', visible: true, tags: ['backend'], role: 'B' },  // does not match active tag
+      { id: 'e3', visible: false, tags: ['frontend'], role: 'C' }, // visible: false, should be filtered out despite matching tag
+      { id: 'e4', visible: true, role: 'D' }                     // no tags array, should be filtered out when tags filtering is active
+    ],
+    education: [],
+    projects: [],
+    skills: [],
+    languages: [],
+    achievements: []
+  };
+
+  const syntheticResult = selectVisible(syntheticFixture, { tags: ['frontend'] });
+  assert.strictEqual(syntheticResult.experience.length, 1);
+  assert.strictEqual(syntheticResult.experience[0].id, 'e1');
+});
