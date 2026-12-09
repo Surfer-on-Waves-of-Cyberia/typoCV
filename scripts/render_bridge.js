@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { validateCv } from '../core/validate_cv.js';
 import { assembleCv } from '../core/assembly.js';
 import { renderCv } from '../core/render_html.js';
@@ -105,14 +106,8 @@ function main() {
     process.exit(1);
   }
 
-  // Instead of string replacement with token placeholders (which target Python runner templates),
-  // we use renderCv(assembled, { template: ... }) if template is swissGrid/cleanEditorial,
-  // or if template is an HTML file with placeholders, we can load it and pass preassembled.
-  // Wait! Let's check how renderCv handles templates. core/render_html.js exports renderCv(cvData, options).
-  // Let's support both renderCv and direct HTML loading if needed.
   let htmlOutput;
   try {
-    // Determine template identifier for renderCv
     let templateKey = 'swissGrid';
     if (opts.template.includes('clean_editorial') || opts.template.includes('editorial')) {
       templateKey = 'cleanEditorial';
@@ -139,8 +134,22 @@ function main() {
   console.log(`Built HTML CV: ${outFilePath}`);
 
   if (opts.pdf) {
-    console.log(`PDF export requested (--pdf). Note: PDF generation via Bash scripts requires weasyprint or chrome in environment.`);
-    // Optional PDF export logic or stub
+    const outPdfPath = outFilePath.replace(/\.html$/, '.pdf');
+    console.log(`Generating PDF via weasyprint: ${outPdfPath}...`);
+    try {
+      const result = spawnSync('weasyprint', [outFilePath, outPdfPath], { stdio: 'inherit' });
+      if (result.error) {
+        throw result.error;
+      }
+      if (result.status !== 0) {
+        console.error(`Error: weasyprint exited with status ${result.status}`);
+        process.exit(1);
+      }
+      console.log(`Built PDF CV: ${outPdfPath}`);
+    } catch (err) {
+      console.error(`Error: Failed to generate PDF via weasyprint:`, err.message);
+      process.exit(1);
+    }
   }
 }
 
