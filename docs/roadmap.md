@@ -9,10 +9,10 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Build the first validator for the schema and test it.
 - [x] Configure `.gitignore`.
 - [x] Implement default visibility (`visible`) selection.
-- [ ] Implement optional OR-tag filtering in `core/` and cover selection behavior with unit tests.
-- [ ] Implement manual per-item `include`/`exclude` overrides in `core/` with clear priority rules and tests.
-- [ ] Implement localization and final data assembly for templates and portfolio views in `core/`, covered by unit tests.
-- [ ] Keep `presets/` unused at this stage so manual selection stays direct and predictable.
+- [x] Implement optional OR-tag filtering.
+- [x] Implement manual per-item `include`/`exclude` overrides.
+- [x] Implement localization and final data assembly.
+- [x] Keep `presets/` unused at this stage so manual selection stays direct and predictable.
 
 ## Phase 2: Templates & First Local Shell (v0.7.0)
 
