@@ -7,7 +7,7 @@ import { renderCv } from '../core/render_html.js';
 
 /**
  * Thin Node ESM bridge script for typoCV build and render workflows.
- * Reads JSON input, validates, assembles, reads HTML template, and renders output.
+ * Reads JSON input, validates, assembles, loads HTML template file from templates/, and renders output via core/render_html.js.
  */
 
 function parseArgs() {
@@ -98,7 +98,7 @@ function main() {
     process.exit(1);
   }
 
-  // 3. Load template file directly from templates/
+  // 3. Load template file dynamically from templates/
   const templateFilename = opts.template.endsWith('.html') ? opts.template : `${opts.template}.html`;
   const templatePath = path.resolve('templates', templateFilename);
   if (!fs.existsSync(templatePath)) {
@@ -106,15 +106,18 @@ function main() {
     process.exit(1);
   }
 
+  let templateHtml;
+  try {
+    templateHtml = fs.readFileSync(templatePath, 'utf8');
+  } catch (err) {
+    console.error(`Error: Failed to read template file at ${templatePath}:`, err.message);
+    process.exit(1);
+  }
+
   let htmlOutput;
   try {
-    let templateKey = 'swissGrid';
-    if (opts.template.includes('clean_editorial') || opts.template.includes('editorial')) {
-      templateKey = 'cleanEditorial';
-    }
-
     htmlOutput = renderCv(assembled, {
-      template: templateKey,
+      templateHtml,
       preassembled: true
     });
   } catch (err) {
