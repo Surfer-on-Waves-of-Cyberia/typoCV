@@ -10,6 +10,8 @@
 
 ## Verification
 - Run existing tests and validation scripts (`node --test` or `npm test` where configured) and quote the actual command output before finishing a step.
+- In unit test files (`*.test.js`), `node:fs` and `node:test` / `node:assert/strict` are allowed; keep `core/` production modules free of Node/DOM/browser globals.
+- Combine checks against `docs/cv_example.json` with small inline synthetic fixtures in `*.test.js` to cover edge cases without coupling tests purely to example data.
 
 ## Git Rules
 - NEVER run `git commit`, `git push`, `git checkout`, `git reset`, `git merge`, `git rebase`, `git add`, `git stash`, or any state-changing `git` command.
