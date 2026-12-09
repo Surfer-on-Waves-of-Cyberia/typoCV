@@ -79,3 +79,49 @@ test('selectVisible handles optional OR-tag filtering correctly', () => {
   assert.strictEqual(syntheticResult.experience.length, 1);
   assert.strictEqual(syntheticResult.experience[0].id, 'e1');
 });
+
+test('selectVisible handles manual include and exclude overrides correctly', () => {
+  // 1. Explicit include override on cv_example.json where an item is set to visible: false
+  const modifiedExample = JSON.parse(JSON.stringify(exampleData));
+  modifiedExample.experience[0].visible = false; // exp-01 is now visible: false
+
+  // Without include override, experience should be empty
+  const baseFiltered = selectVisible(modifiedExample);
+  assert.strictEqual(baseFiltered.experience.length, 0);
+
+  // With include override for 'exp-01', it should be included despite visible: false
+  const includedResult = selectVisible(modifiedExample, { include: ['exp-01'] });
+  assert.strictEqual(includedResult.experience.length, 1);
+  assert.strictEqual(includedResult.experience[0].id, 'exp-01');
+
+  // 2. Explicit exclude override on cv_example.json where an item has visible: true
+  const excludedResult = selectVisible(exampleData, { exclude: ['exp-01'] });
+  assert.strictEqual(excludedResult.experience.length, 0);
+
+  // 3. Synthetic fixture testing priority rules (exclude > include > visible/tags)
+  const overrideFixture = {
+    schemaVersion: 1,
+    locale: 'en',
+    basics: { fullName: 'Override Test' },
+    experience: [
+      { id: 'item-vis-false-inc', visible: false, tags: [], role: 'Should Include' },
+      { id: 'item-vis-true-exc', visible: true, tags: ['js'], role: 'Should Exclude' },
+      { id: 'item-vis-false-conflict', visible: false, tags: [], role: 'Conflict' }
+    ],
+    education: [],
+    projects: [],
+    skills: [],
+    languages: [],
+    achievements: []
+  };
+
+  const overrideResult = selectVisible(overrideFixture, {
+    tags: ['js'],
+    include: ['item-vis-false-inc', 'item-vis-false-conflict'],
+    exclude: ['item-vis-true-exc', 'item-vis-false-conflict'] // exclude takes precedence over include
+  });
+
+  const ids = overrideResult.experience.map(item => item.id);
+  assert.deepStrictEqual(ids, ['item-vis-false-inc']);
+});
+
