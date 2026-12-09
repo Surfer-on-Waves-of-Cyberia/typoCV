@@ -16,7 +16,7 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 
 ## Phase 2: Templates & First Local Shell (v0.7.0)
 
-- [ ] Adapt 1–2 reliable HTML/CSS layouts in `templates/` (for CV and portfolio) to the assembled `core/` data contract and print/PDF styling.
+- [x] Adapt 1–2 reliable HTML/CSS layouts in `templates/` (for CV and portfolio) to the assembled `core/` data contract and print/PDF styling.
 - [ ] Build the HTML/portfolio rendering helper and connect it to lightweight Bash development scripts in `apps/` (or `scripts/`) reading from and writing into `user/`.
 - [ ] Verify local PDF generation and portfolio output from the same underlying dataset via the Bash dev workflow.
 

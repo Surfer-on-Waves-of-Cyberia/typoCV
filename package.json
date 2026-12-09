@@ -1,8 +1,11 @@
 {
   "name": "typocv",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test core/*.test.js"
+  },
   "dependencies": {
     "ajv": "^8.20.0"
   }
