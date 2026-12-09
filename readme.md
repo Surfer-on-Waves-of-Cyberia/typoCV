@@ -28,6 +28,21 @@ A lightweight, data-sovereign resume and portfolio compiler that separates struc
 
 - **Portfolio & Multi-Format Output:** Generate clean PDFs locally without paywalls and derive minimal web/portfolio views from the same underlying data.
 
+## Quick CLI Usage
+
+Get started with local CV generation and PDF compilation:
+```bash
+# Initialize local user dataset
+./scripts/init_user.sh
+
+# Build a specific template with PDF export
+./scripts/build.sh --template swiss_grid_en --pdf
+
+# Run tests and smoke-build all 14 localized templates
+./scripts/test.sh
+```
+For complete details on supported flags, tags, manual overrides, and output paths, see [`docs/cli_workflow.md`](./docs/cli_workflow.md).
+
 ## Project Structure
 
 ```text

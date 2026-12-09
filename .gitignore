@@ -21,6 +21,6 @@ user/*
 !user/media/
 user/media/*
 !user/media/.gitkeep
-!user/output/
-user/output/*
+!user/out/
+user/out/*
 !user/output/.gitkeep

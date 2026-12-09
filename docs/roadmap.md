@@ -20,7 +20,8 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Verify local PDF generation from the same underlying dataset via the Bash dev workflow.
 - [x] Detect and adapt other reliable HTML/CSS layouts in `templates/`.
 - [x] Generalize renderer to preserve flexibility across many templates.
-- [ ] For every template, make a German and an English version of it.
+- [x] For every template, make a German and an English version of it.
+- [x] Review the documents and create an ready-to-use instruction on CLI interface.
 
 ## Phase 3: Multi-Platform (v1.0.0)
 
