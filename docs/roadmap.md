@@ -7,8 +7,8 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Form the documentation layer for future development.
 - [x] Finalize the reference schema in [`core/cv_schema.js`](../core/cv_schema.js) and add an example json [`docs/cv_example.json`](./cv_example.json).
 - [x] Build the first validator for the schema and test it.
-- [x] Configure `.gitignore` and local `user/` directory structure so local data and outputs stay isolated.
-- [ ] Implement default visibility (`visible`) selection in `core/` as a pure, platform-agnostic JS module.
+- [x] Configure `.gitignore`.
+- [x] Implement default visibility (`visible`) selection.
 - [ ] Implement optional OR-tag filtering in `core/` and cover selection behavior with unit tests.
 - [ ] Implement manual per-item `include`/`exclude` overrides in `core/` with clear priority rules and tests.
 - [ ] Implement localization and final data assembly for templates and portfolio views in `core/`, covered by unit tests.
