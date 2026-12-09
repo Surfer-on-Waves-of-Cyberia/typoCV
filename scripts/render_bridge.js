@@ -129,8 +129,8 @@ function main() {
   const outDir = path.resolve(opts.outDir);
   fs.mkdirSync(outDir, { recursive: true });
 
-  const finalLocale = assembled.locale || 'en';
-  const outFilename = `cv_${path.basename(templateFilename, '.html')}_${finalLocale}.html`;
+  const baseTemplateName = path.basename(templateFilename, '.html');
+  const outFilename = `cv_${baseTemplateName}.html`;
   const outFilePath = path.join(outDir, outFilename);
 
   fs.writeFileSync(outFilePath, htmlOutput, 'utf8');

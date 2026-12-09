@@ -12,7 +12,6 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Implement optional OR-tag filtering.
 - [x] Implement manual per-item `include`/`exclude` overrides.
 - [x] Implement localization and final data assembly.
-- [x] Keep `presets/` unused at this stage so manual selection stays direct and predictable.
 
 ## Phase 2: Templates & First Local Shell (v0.7.0)
 
@@ -20,6 +19,8 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Build the HTML/portfolio rendering helper and connect it to lightweight Bash development scripts in `apps/` (or `scripts/`) reading from and writing into `user/`.
 - [x] Verify local PDF generation from the same underlying dataset via the Bash dev workflow.
 - [x] Detect and adapt other reliable HTML/CSS layouts in `templates/`.
+- [x] Generalize renderer to preserve flexibility across many templates.
+- [ ] For every template, make a German and an English version of it.
 
 ## Phase 3: Multi-Platform (v1.0.0)
 

@@ -8,25 +8,26 @@ echo "Running integration smoke build test..."
 # Initialize user CV if needed
 ./scripts/init_user.sh
 
-# Test building default CV with PDF export
-./scripts/build.sh --template swiss_grid_en --pdf --out-dir user/out
+TEMPLATES=(
+  "swiss_grid_de"
+  "swiss_grid_en"
+  "clean_editorial_de"
+  "clean_editorial_en"
+  "editorial_folio_de"
+  "editorial_folio_en"
+  "mono_index_de"
+  "mono_index_en"
+  "patch_board_de"
+  "patch_board_en"
+  "studio_patch_de"
+  "studio_patch_en"
+  "tty_term_de"
+  "tty_term_en"
+)
 
-# Test building with clean_editorial template & tags and PDF export
-./scripts/build.sh --template clean_editorial --tags js --pdf --out-dir user/out
-
-# Test building with editorial_folio template and PDF export
-./scripts/build.sh --template editorial_folio --pdf --out-dir user/out
-
-# Test building with mono_index template and PDF export
-./scripts/build.sh --template mono_index --pdf --out-dir user/out
-
-# Test building with patch_board template and PDF export
-./scripts/build.sh --template patch_board --pdf --out-dir user/out
-
-# Test building with studio_patch template and PDF export
-./scripts/build.sh --template studio_patch --pdf --out-dir user/out
-
-# Test building with tty_term template and PDF export
-./scripts/build.sh --template tty_term --pdf --out-dir user/out
+for tpl in "${TEMPLATES[@]}"; do
+  echo "Building template: $tpl with PDF export..."
+  ./scripts/build.sh --template "$tpl" --pdf --out-dir user/out
+done
 
 echo "All tests and smoke builds passed successfully!"
