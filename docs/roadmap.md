@@ -25,12 +25,12 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 
 ## Phase 3: Core Profile Data Engine & CLI Editor (v0.8.0)
 
-- [x] Scaffold `core/editor.js` with pure empty-profile initialization (`createEmptyProfile`) aligned with [`core/cv_schema.js`](../core/cv_schema.js) and unit tests (`core/editor.test.js`).
-- [x] Implement immutable `basics` and top-level metadata update helpers in `core/editor.js` (supporting nested/localized fields) with unit tests.
+- [x] Scaffold [`core/editor.js`](core/editor.js:1) with pure empty-profile initialization (`createEmptyProfile`) aligned with [`core/cv_schema.js`](core/cv_schema.js:1) and unit tests (`core/editor.test.js:1`).
+- [x] Implement immutable `basics` and top-level metadata update helpers in [`core/editor.js`](core/editor.js:36) (supporting nested/localized fields) with unit tests.
 - [x] Implement pure collection item creation (`addItem`) and deletion (`removeItem`) across CV sections (`education`, `experience`, `projects`, `skills`, `languages`) with unique ID checks and unit tests.
-- [x] Implement pure collection item updating (`updateItem`) and reordering (`reorderItems`).
-- [x] Connect live schema validation from `core/`.
-- [x] Expose profile editing and validation workflows through CLI helpers (`scripts/edit_cv.js`) and document CLI usage in [`docs/cli_workflow.md`](./cli_workflow.md).
+- [x] Implement pure collection item updating (`updateItem`) and reordering (`reorderItem`).
+- [x] Connect live schema validation from [`core/validate_cv.js`](core/validate_cv.js:1).
+- [x] Expose profile editing and validation workflows through CLI helpers (`scripts/edit_cv.js:1`) with end-to-end integration tests (`scripts/edit_cv.test.js:1`) and document CLI usage in [`docs/cli_workflow.md`](docs/cli_workflow.md:1).
 
 ## Phase 4: Assembly Pipeline, Live Preview & Export (v0.9.0)
 

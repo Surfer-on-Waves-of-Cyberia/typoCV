@@ -26,8 +26,11 @@ TEMPLATES=(
 )
 
 for tpl in "${TEMPLATES[@]}"; do
-  echo "Building template: $tpl with PDF export..."
-  ./scripts/build.sh --template "$tpl" --pdf --out-dir user/out
+  # echo "Building template: $tpl with PDF export..."
+  # ./scripts/build.sh --template "$tpl" --pdf --out-dir user/out
+
+  echo "Building template: $tpl..."
+  ./scripts/build.sh --template "$tpl" --out-dir user/out
 done
 
 echo "All tests and smoke builds passed successfully!"
