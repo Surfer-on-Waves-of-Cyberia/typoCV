@@ -6,6 +6,7 @@ set -e
 
 INPUT="user/cv.json"
 TEMPLATE="swiss_grid_en"
+PRESET=""
 LOCALE=""
 TAGS=""
 INCLUDE=""
@@ -17,6 +18,7 @@ while [[ "$#" -gt 0 ]]; do
   case $1 in
     --input) INPUT="$2"; shift ;;
     --template) TEMPLATE="$2"; shift ;;
+    --preset) PRESET="$2"; shift ;;
     --locale) LOCALE="$2"; shift ;;
     --tags) TAGS="$2"; shift ;;
     --include) INCLUDE="$2"; shift ;;
@@ -41,6 +43,9 @@ fi
 
 NODE_ARGS=("--input" "$INPUT" "--template" "$TEMPLATE" "--out-dir" "$OUT_DIR")
 
+if [ -n "$PRESET" ]; then
+  NODE_ARGS+=("--preset" "$PRESET")
+fi
 if [ -n "$LOCALE" ]; then
   NODE_ARGS+=("--locale" "$LOCALE")
 fi

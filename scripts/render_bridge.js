@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { validateCv } from '../core/validate_cv.js';
-import { assembleCv } from '../core/assembly.js';
+import { assembleCv, assembleWithPreset } from '../core/assembly.js';
 import { renderCv } from '../core/render_html.js';
 
 /**
@@ -15,6 +15,7 @@ function parseArgs() {
   const options = {
     input: 'user/cv.json',
     template: 'swiss_grid_en',
+    preset: undefined,
     locale: undefined,
     tags: [],
     include: [],
@@ -30,6 +31,9 @@ function parseArgs() {
         break;
       case '--template':
         options.template = args[++i];
+        break;
+      case '--preset':
+        options.preset = args[++i];
         break;
       case '--locale':
         options.locale = args[++i];
@@ -83,16 +87,28 @@ function main() {
     process.exit(1);
   }
 
-  // 2. Assemble
+  // 2. Assemble (via preset or direct assembly, supporting explicit CLI overrides)
   let assembled;
   try {
-    assembled = assembleCv(cvRaw, {
-      locale: opts.locale,
-      tags: opts.tags,
-      include: opts.include,
-      exclude: opts.exclude,
-      validate: false // already validated
-    });
+    let presetConfig = {};
+    if (opts.preset) {
+      const presets = cvRaw.presets || {};
+      if (!presets[opts.preset]) {
+        console.error(`Error: Build preset '${opts.preset}' not found in cvData.presets`);
+        process.exit(1);
+      }
+      presetConfig = presets[opts.preset];
+    }
+
+    const assemblyArgs = {
+      locale: opts.locale !== undefined ? opts.locale : presetConfig.locale,
+      tags: opts.tags.length > 0 ? opts.tags : (presetConfig.tags || []),
+      include: opts.include.length > 0 ? opts.include : (presetConfig.include || []),
+      exclude: opts.exclude.length > 0 ? opts.exclude : (presetConfig.exclude || []),
+      validate: false
+    };
+
+    assembled = assembleCv(cvRaw, assemblyArgs);
   } catch (err) {
     console.error(`Error: CV assembly failed:`, err.message);
     process.exit(1);

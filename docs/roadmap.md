@@ -38,7 +38,7 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Define and test precedence rules across `exclude`, `include`, tag filters, and empty filter results with unit tests.
 - [x] Wire locale, tag filters, and manual item selection into the CLI / build workflow and connect them to the generalized renderer in `core/render_html.js`.
 - [x] Add named build presets (storing locale, OR-tags, and `include`/`exclude` overrides)
-- [ ] Connect named build presets to the CLI / build script so a target role or market can be assembled in a single command.
+- [x] Connect named build presets to the CLI / build script so a target role or market can be assembled in a single command.
 - [ ] Add pre-export completeness and quality checks on assembled CV data (detecting empty key sections after filtering, missing localized fields for the selected locale, and basic layout/content warnings).
 - [ ] Add live template preview across localized (`_de` / `_en`) layouts in `templates/` with template and locale switching.
 - [ ] Connect local HTML and PDF export directly from the preview/assembly workflow, surfacing pre-export warnings and explicit errors with integration/smoke tests.
