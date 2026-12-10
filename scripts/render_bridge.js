@@ -2,12 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { validateCv } from '../core/validate_cv.js';
-import { assembleCv, assembleWithPreset } from '../core/assembly.js';
-import { renderCv } from '../core/render_html.js';
+import { exportCv } from '../core/export.js';
 
 /**
  * Thin Node ESM bridge script for typoCV build and render workflows.
- * Reads JSON input, validates, assembles, loads HTML template file from templates/, and renders output via core/render_html.js.
+ * Reads JSON input, validates, assembles via core/export.js (surfacing quality warnings/errors),
+ * loads HTML template file from templates/, and renders output.
  */
 
 function parseArgs() {
@@ -77,7 +77,7 @@ function main() {
     process.exit(1);
   }
 
-  // 1. Validate
+  // 1. Validate raw CV schema
   const validation = validateCv(cvRaw);
   if (!validation.valid) {
     console.error(`Error: CV validation failed for ${opts.input}:`);
@@ -87,32 +87,21 @@ function main() {
     process.exit(1);
   }
 
-  // 2. Assemble (via preset or direct assembly, supporting explicit CLI overrides)
-  let assembled;
-  try {
-    let presetConfig = {};
-    if (opts.preset) {
-      const presets = cvRaw.presets || {};
-      if (!presets[opts.preset]) {
-        console.error(`Error: Build preset '${opts.preset}' not found in cvData.presets`);
-        process.exit(1);
-      }
-      presetConfig = presets[opts.preset];
+  // 2. Resolve preset config if specified
+  let presetConfig = {};
+  if (opts.preset) {
+    const presets = cvRaw.presets || {};
+    if (!presets[opts.preset]) {
+      console.error(`Error: Build preset '${opts.preset}' not found in cvData.presets`);
+      process.exit(1);
     }
-
-    const assemblyArgs = {
-      locale: opts.locale !== undefined ? opts.locale : presetConfig.locale,
-      tags: opts.tags.length > 0 ? opts.tags : (presetConfig.tags || []),
-      include: opts.include.length > 0 ? opts.include : (presetConfig.include || []),
-      exclude: opts.exclude.length > 0 ? opts.exclude : (presetConfig.exclude || []),
-      validate: false
-    };
-
-    assembled = assembleCv(cvRaw, assemblyArgs);
-  } catch (err) {
-    console.error(`Error: CV assembly failed:`, err.message);
-    process.exit(1);
+    presetConfig = presets[opts.preset];
   }
+
+  const resolvedLocale = opts.locale !== undefined ? opts.locale : presetConfig.locale;
+  const resolvedTags = opts.tags.length > 0 ? opts.tags : (presetConfig.tags || []);
+  const resolvedInclude = opts.include.length > 0 ? opts.include : (presetConfig.include || []);
+  const resolvedExclude = opts.exclude.length > 0 ? opts.exclude : (presetConfig.exclude || []);
 
   // 3. Load template file dynamically from templates/
   const templateFilename = opts.template.endsWith('.html') ? opts.template : `${opts.template}.html`;
@@ -130,26 +119,37 @@ function main() {
     process.exit(1);
   }
 
-  let htmlOutput;
+  // 4. Run export pipeline via core/export.js (assembly, quality checks, rendering)
+  let exportResult;
   try {
-    htmlOutput = renderCv(assembled, {
+    exportResult = exportCv(cvRaw, {
+      templateName: path.basename(templateFilename, '.html'),
+      locale: resolvedLocale,
       templateHtml,
-      preassembled: true
+      tags: resolvedTags,
+      include: resolvedInclude,
+      exclude: resolvedExclude,
+      pdf: opts.pdf
     });
   } catch (err) {
-    console.error(`Error: HTML rendering failed:`, err.message);
+    console.error(`Error: Export/Assembly failed:`, err.message);
     process.exit(1);
   }
 
-  // 4. Output write
+  // Surface quality warnings if any
+  if (exportResult.quality && exportResult.quality.warnings && exportResult.quality.warnings.length > 0) {
+    console.warn(`[Quality Warning] Pre-export checks found ${exportResult.quality.warnings.length} warning(s):`);
+    for (const warning of exportResult.quality.warnings) {
+      console.warn(`  - ${warning}`);
+    }
+  }
+
+  // 5. Output write
   const outDir = path.resolve(opts.outDir);
   fs.mkdirSync(outDir, { recursive: true });
 
-  const baseTemplateName = path.basename(templateFilename, '.html');
-  const outFilename = `cv_${baseTemplateName}.html`;
-  const outFilePath = path.join(outDir, outFilename);
-
-  fs.writeFileSync(outFilePath, htmlOutput, 'utf8');
+  const outFilePath = path.join(outDir, exportResult.artifacts.html.filename);
+  fs.writeFileSync(outFilePath, exportResult.html, 'utf8');
   console.log(`Built HTML CV: ${outFilePath}`);
 
   if (opts.pdf) {
