@@ -6,9 +6,10 @@ This document describes the local-first CLI workflow for initializing user datas
 
 All developer CLI scripts are located in [`scripts/`](../scripts/):
 1. **`scripts/init_user.sh`**: Initializes [`user/cv.json`](../user/cv.json) and output directories from [`docs/cv_example.json`](./cv_example.json). Respects data sovereignty by never overwriting existing user files.
-2. **`scripts/build.sh`**: The primary CLI compiler wrapper. Validates input JSON, assembles items based on locale, tags, and manual overrides, loads the specified HTML template, and writes output HTML (and optional PDF) to [`user/out/`](../user/out/).
-3. **`scripts/render_bridge.js`**: Node.js ESM bridge script invoked by `build.sh` that ties together validation (`core/validate_cv.js`), assembly (`core/assembly.js`), and HTML rendering (`core/render_html.js`).
-4. **`scripts/test.sh`**: Runs unit test suites (`npm test`) and executes an integration smoke build across all available templates with PDF export.
+2. **`scripts/edit_cv.js`**: CLI helper script for validating, initializing, and editing CV profiles (`user/cv.json`) using pure data engines (`core/editor.js` and `core/validate_cv.js`).
+3. **`scripts/build.sh`**: The primary CLI compiler wrapper. Validates input JSON, assembles items based on locale, tags, and manual overrides, loads the specified HTML template, and writes output HTML (and optional PDF) to [`user/out/`](../user/out/).
+4. **`scripts/render_bridge.js`**: Node.js ESM bridge script invoked by `build.sh` that ties together validation (`core/validate_cv.js`), assembly (`core/assembly.js`), and HTML rendering (`core/render_html.js`).
+5. **`scripts/test.sh`**: Runs unit test suites (`npm test`) and executes an integration smoke build across all available templates with PDF export.
 
 ---
 
@@ -21,11 +22,48 @@ Before building a CV for the first time, initialize the local user directory:
 ```
 This copies [`docs/cv_example.json`](./cv_example.json) to [`user/cv.json`](../user/cv.json) and creates `user/media/`, `user/output/`, and `user/out/`.
 
-### 2. Run Tests & Smoke Builds
+### 2. Edit Profile via CLI Helper
+You can validate or modify `user/cv.json` using [`scripts/edit_cv.js`](../scripts/edit_cv.js):
+```bash
+node scripts/edit_cv.js validate
+node scripts/edit_cv.js set-basics --updates '{"fullName": "New Name"}'
+```
+
+### 3. Run Tests & Smoke Builds
 To execute the complete unit test suite and smoke-test building all templates with PDF export:
 ```bash
 ./scripts/test.sh
 ```
+
+---
+
+## Using `scripts/edit_cv.js` (CLI Profile Editor)
+
+The CLI profile editor (`scripts/edit_cv.js`) provides terminal subcommands to validate, initialize, and modify your CV dataset (`user/cv.json`) using pure core data engines (`core/editor.js` and `core/validate_cv.js`) while maintaining strict data sovereignty and file safety.
+
+### Syntax
+```bash
+node scripts/edit_cv.js <subcommand> [options]
+```
+
+### Subcommands & Flags
+
+| Subcommand | Description | Key Flags | Example |
+| :--- | :--- | :--- | :--- |
+| `validate` | Validates CV JSON against schema | `--input <path>` | [`node scripts/edit_cv.js validate`](scripts/edit_cv.js:161) |
+| `init` | Initializes new schema-aligned empty CV | `--input <path>`, `--locale <code3>`, `--force`, `--dry-run` | [`node scripts/edit_cv.js init --locale en`](scripts/edit_cv.js:180) |
+| `set-basics` | Updates basics object fields | `--input <path>`, `--updates <json>`, `--field <path>`, `--value <val>`, `--dry-run` | [`node scripts/edit_cv.js set-basics --updates '{"fullName":"Jane Doe"}'`](scripts/edit_cv.js:197) |
+| `set-field` | Updates any profile field by dot-path | `--input <path>`, `--field <path>`, `--value <val>`, `--dry-run` | [`node scripts/edit_cv.js set-field --field locale --value deu`](scripts/edit_cv.js:225) |
+| `add-item` | Adds item to a collection section | `--input <path>`, `--section <name>`, `--data <json>`, `--dry-run` | [`node scripts/edit_cv.js add-item --section experience --data '{"id":"exp-1", "visible":true, "role":"Dev", "organization":"Acme", "date":"2023"}'`](scripts/edit_cv.js:243) |
+| `update-item` | Updates item in a section by ID | `--input <path>`, `--section <name>`, `--id <id>`, `--data <json>`, `--dry-run` | [`node scripts/edit_cv.js update-item --section experience --id exp-1 --data '{"role":"Senior Dev"}'`](scripts/edit_cv.js:268) |
+| `remove-item` | Removes item by ID from section | `--input <path>`, `--section <name>`, `--id <id>`, `--dry-run` | [`node scripts/edit_cv.js remove-item --section experience --id exp-1`](scripts/edit_cv.js:293) |
+| `reorder-item` | Reorders item in section to index | `--input <path>`, `--section <name>`, `--id <id>`, `--index <num>`, `--dry-run` | [`node scripts/edit_cv.js reorder-item --section experience --id exp-2 --index 0`](scripts/edit_cv.js:310) |
+
+### File Safety & Error Behavior
+- **Strict Input Checks**: Edit and validation subcommands fail immediately with a non-zero exit code if the input file does not exist (no silent auto-initialization on edits).
+- **Explicit Initialization**: `init` guards against overwriting existing files unless `--force` is passed.
+- **Pre-Write Schema Validation**: All mutations are validated against `core/cv_schema.js` via `core/validate_cv.js` before writing to disk.
+- **Dry Run Support**: Pass `--dry-run` to preview validation or output changes without touching files.
 
 ---
 
