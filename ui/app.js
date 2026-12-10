@@ -5,7 +5,7 @@ import { exportCv } from "../core/export.js";
 
 // In-memory application state
 let appState = {
-  profile: null,
+  profile: createEmptyProfile({ locale: "en" }),
   settings: {
     locale: "en",
     templateName: "swiss_grid",
@@ -16,7 +16,9 @@ let appState = {
   }
 };
 
-// Template HTML cache loaded dynamically
+// Fallback template HTML in case fetch fails
+const fallbackTemplateHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>{{basics.fullName}} - CV</title><style>body{font-family:sans-serif;padding:40px;color:#333}h1{margin-bottom:5px}h3{border-bottom:1px solid #ccc;padding-bottom:5px;margin-top:20px}</style></head><body><h1>{{basics.fullName}}</h1><p><strong>{{basics.currentRole}}</strong> | {{basics.email}} | {{basics.phone}}</p><h3>Experience</h3>{{#each experience}}<div style="margin-bottom:15px"><strong>{{role}}</strong> at {{organization}} ({{date}})<ul>{{#each highlights}}<li>{{this}}</li>{{/each}}</ul></div>{{/each}}<h3>Education</h3>{{#each education}}<div style="margin-bottom:10px"><strong>{{degree}}</strong> - {{institution}} ({{date}})</div>{{/each}}<h3>Skills</h3><ul>{{#each skills}}<li><strong>{{name}}</strong>: {{level}}</li>{{/each}}</ul></body></html>`;
+
 const templateHtmlCache = {};
 
 async function loadTemplateHtml(templateName, locale) {
@@ -36,32 +38,31 @@ async function loadTemplateHtml(templateName, locale) {
     templateHtmlCache[name] = html;
     return html;
   } catch (err) {
-    console.warn(`Could not load template file for ${name}, falling back to basic rendering:`, err);
-    return "";
+    console.warn(`Could not load template file for ${name}, using fallback template:`, err);
+    return fallbackTemplateHtml;
   }
 }
 
 async function initApp() {
+  setupEventListeners();
+  
   try {
-    // Load default profile from ../user/master_cv_en.json or create empty
     const res = await fetch("../user/master_cv_en.json");
     if (res.ok) {
       appState.profile = await res.json();
-    } else {
-      appState.profile = createEmptyProfile({ locale: "en" });
     }
   } catch (err) {
-    console.warn("Failed to load master_cv_en.json, creating empty profile:", err);
-    appState.profile = createEmptyProfile({ locale: "en" });
+    console.warn("Failed to load master_cv_en.json, using created empty profile:", err);
   }
 
   setupPresetDropdown();
-  setupEventListeners();
   renderAll();
 }
 
 function setupPresetDropdown() {
   const select = document.getElementById("presetSelect");
+  if (!select) return;
+  select.innerHTML = '<option value="">Custom / None</option>';
   if (appState.profile && appState.profile.presets) {
     for (const presetName of Object.keys(appState.profile.presets)) {
       const opt = document.createElement("option");
@@ -73,189 +74,169 @@ function setupPresetDropdown() {
 }
 
 function setupEventListeners() {
-  // Tabs switching
-  document.querySelectorAll(".tab").forEach(tab => {
-    tab.addEventListener("click", (e) => {
+  // Robust event delegation on #editorTabs for tab switching
+  const editorTabs = document.getElementById("editorTabs");
+  if (editorTabs) {
+    editorTabs.addEventListener("click", (e) => {
+      const tabTarget = e.target.closest(".tab");
+      if (!tabTarget) return;
+
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       document.querySelectorAll(".section-view").forEach(s => s.classList.remove("active"));
       
-      const tabName = e.target.getAttribute("data-tab");
-      e.target.classList.add("active");
-      document.getElementById(`tab-${tabName}`).classList.add("active");
+      tabTarget.classList.add("active");
+      const tabName = tabTarget.getAttribute("data-tab");
+      const targetView = document.getElementById(`tab-${tabName}`);
+      if (targetView) {
+        targetView.classList.add("active");
+      }
+      console.log("Tab clicked and activated:", tabName);
     });
-  });
+  } else {
+    console.warn("editorTabs element not found during setupEventListeners");
+  }
 
   // Basics inputs
-  document.getElementById("basicsFullName").addEventListener("input", (e) => {
-    try {
-      appState.profile = updateProfileField(appState.profile, "basics.fullName", e.target.value);
-      renderPreview();
-    } catch (err) { console.error(err); }
-  });
+  const bindInput = (id, path) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", (e) => {
+        try {
+          appState.profile = updateProfileField(appState.profile, path, e.target.value);
+          renderPreview();
+        } catch (err) { console.error(err); }
+      });
+    }
+  };
 
-  document.getElementById("basicsCurrentRole").addEventListener("input", (e) => {
-    try {
-      appState.profile = updateProfileField(appState.profile, "basics.currentRole", e.target.value);
-      renderPreview();
-    } catch (err) { console.error(err); }
-  });
-
-  document.getElementById("basicsEmail").addEventListener("input", (e) => {
-    try {
-      appState.profile = updateProfileField(appState.profile, "basics.email", e.target.value);
-      renderPreview();
-    } catch (err) { console.error(err); }
-  });
-
-  document.getElementById("basicsPhone").addEventListener("input", (e) => {
-    try {
-      appState.profile = updateProfileField(appState.profile, "basics.phone", e.target.value);
-      renderPreview();
-    } catch (err) { console.error(err); }
-  });
+  bindInput("basicsFullName", "basics.fullName");
+  bindInput("basicsCurrentRole", "basics.currentRole");
+  bindInput("basicsEmail", "basics.email");
+  bindInput("basicsPhone", "basics.phone");
 
   // Settings changes
-  document.getElementById("localeSelect").addEventListener("change", (e) => {
-    appState.settings.locale = e.target.value;
-    appState.profile = updateProfileField(appState.profile, "locale", e.target.value);
-    renderAll();
-  });
+  const localeSelect = document.getElementById("localeSelect");
+  if (localeSelect) {
+    localeSelect.addEventListener("change", (e) => {
+      appState.settings.locale = e.target.value;
+      appState.profile = updateProfileField(appState.profile, "locale", e.target.value);
+      renderAll();
+    });
+  }
 
-  document.getElementById("templateSelect").addEventListener("change", (e) => {
-    appState.settings.templateName = e.target.value;
-    renderPreview();
-  });
+  const templateSelect = document.getElementById("templateSelect");
+  if (templateSelect) {
+    templateSelect.addEventListener("change", (e) => {
+      appState.settings.templateName = e.target.value;
+      renderPreview();
+    });
+  }
 
-  document.getElementById("presetSelect").addEventListener("change", (e) => {
-    const presetName = e.target.value;
-    appState.settings.preset = presetName;
-    if (presetName && appState.profile.presets && appState.profile.presets[presetName]) {
-      const preset = appState.profile.presets[presetName];
-      if (preset.locale) appState.settings.locale = preset.locale;
-      if (preset.tags) appState.settings.tags = preset.tags;
-      if (preset.include) appState.settings.include = preset.include;
-      if (preset.exclude) appState.settings.exclude = preset.exclude;
-    }
-    renderAll();
-  });
+  const presetSelect = document.getElementById("presetSelect");
+  if (presetSelect) {
+    presetSelect.addEventListener("change", (e) => {
+      const presetName = e.target.value;
+      appState.settings.preset = presetName;
+      if (presetName && appState.profile.presets && appState.profile.presets[presetName]) {
+        const preset = appState.profile.presets[presetName];
+        if (preset.locale) appState.settings.locale = preset.locale;
+        if (preset.tags) appState.settings.tags = preset.tags;
+        if (preset.include) appState.settings.include = preset.include;
+        if (preset.exclude) appState.settings.exclude = preset.exclude;
+      }
+      renderAll();
+    });
+  }
 
   // Add Item buttons
-  document.getElementById("addExperienceBtn").addEventListener("click", () => {
-    const newId = `exp_${Date.now()}`;
-    try {
-      appState.profile = addItem(appState.profile, "experience", {
-        id: newId,
-        visible: true,
-        role: "New Role",
-        organization: "Organization",
-        date: "2026",
-        highlights: ["Highlight 1"]
+  const bindAddBtn = (id, section, defaultItem) => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const newId = `${section.slice(0, 3)}_${Date.now()}`;
+        try {
+          appState.profile = addItem(appState.profile, section, { id: newId, visible: true, ...defaultItem });
+          renderEditorLists();
+          renderPreview();
+        } catch (err) { alert(err.message); }
       });
-      renderEditorLists();
-      renderPreview();
-    } catch (err) { alert(err.message); }
-  });
+    }
+  };
 
-  document.getElementById("addEducationBtn").addEventListener("click", () => {
-    const newId = `edu_${Date.now()}`;
-    try {
-      appState.profile = addItem(appState.profile, "education", {
-        id: newId,
-        visible: true,
-        degree: "B.Sc.",
-        institution: "University",
-        date: "2026"
-      });
-      renderEditorLists();
-      renderPreview();
-    } catch (err) { alert(err.message); }
-  });
-
-  document.getElementById("addProjectBtn").addEventListener("click", () => {
-    const newId = `proj_${Date.now()}`;
-    try {
-      appState.profile = addItem(appState.profile, "projects", {
-        id: newId,
-        visible: true,
-        title: "New Project",
-        date: "2026",
-        highlights: ["Project highlight"]
-      });
-      renderEditorLists();
-      renderPreview();
-    } catch (err) { alert(err.message); }
-  });
-
-  document.getElementById("addSkillBtn").addEventListener("click", () => {
-    const newId = `skill_${Date.now()}`;
-    try {
-      appState.profile = addItem(appState.profile, "skills", {
-        id: newId,
-        visible: true,
-        name: "New Skill",
-        group: "General",
-        level: "good"
-      });
-      renderEditorLists();
-      renderPreview();
-    } catch (err) { alert(err.message); }
-  });
+  bindAddBtn("addExperienceBtn", "experience", { role: "New Role", organization: "Org", date: "2026", highlights: ["Highlight"] });
+  bindAddBtn("addEducationBtn", "education", { degree: "Degree", institution: "Institution", date: "2026" });
+  bindAddBtn("addProjectBtn", "projects", { title: "Project Title", date: "2026", highlights: ["Highlight"] });
+  bindAddBtn("addSkillBtn", "skills", { name: "New Skill", group: "General", level: "good" });
 
   // Filters apply button
-  document.getElementById("applyFiltersBtn").addEventListener("click", () => {
-    const tagsStr = document.getElementById("filterTagsInput").value;
-    const includeStr = document.getElementById("filterIncludeInput").value;
-    const excludeStr = document.getElementById("filterExcludeInput").value;
+  const applyFiltersBtn = document.getElementById("applyFiltersBtn");
+  if (applyFiltersBtn) {
+    applyFiltersBtn.addEventListener("click", () => {
+      const tagsStr = document.getElementById("filterTagsInput")?.value || "";
+      const includeStr = document.getElementById("filterIncludeInput")?.value || "";
+      const excludeStr = document.getElementById("filterExcludeInput")?.value || "";
 
-    appState.settings.tags = tagsStr.split(",").map(t => t.trim()).filter(Boolean);
-    appState.settings.include = includeStr.split(",").map(id => id.trim()).filter(Boolean);
-    appState.settings.exclude = excludeStr.split(",").map(id => id.trim()).filter(Boolean);
+      appState.settings.tags = tagsStr.split(",").map(t => t.trim()).filter(Boolean);
+      appState.settings.include = includeStr.split(",").map(id => id.trim()).filter(Boolean);
+      appState.settings.exclude = excludeStr.split(",").map(id => id.trim()).filter(Boolean);
 
-    renderPreview();
-  });
+      renderPreview();
+    });
+  }
 
   // Export buttons
-  document.getElementById("exportHtmlBtn").addEventListener("click", async () => {
-    try {
-      const templateHtml = await loadTemplateHtml(appState.settings.templateName, appState.settings.locale);
-      const res = exportCv(appState.profile, {
-        templateName: appState.settings.templateName,
-        locale: appState.settings.locale,
-        templateHtml,
-        tags: appState.settings.tags,
-        include: appState.settings.include,
-        exclude: appState.settings.exclude
-      });
+  const exportHtmlBtn = document.getElementById("exportHtmlBtn");
+  if (exportHtmlBtn) {
+    exportHtmlBtn.addEventListener("click", async () => {
+      try {
+        const templateHtml = await loadTemplateHtml(appState.settings.templateName, appState.settings.locale);
+        const res = exportCv(appState.profile, {
+          templateName: appState.settings.templateName,
+          locale: appState.settings.locale,
+          templateHtml,
+          tags: appState.settings.tags,
+          include: appState.settings.include,
+          exclude: appState.settings.exclude
+        });
 
-      const blob = new Blob([res.html], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = res.artifacts.html.filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      alert(`Export failed: ${err.message}`);
-    }
-  });
+        const blob = new Blob([res.html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = res.artifacts.html.filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert(`Export failed: ${err.message}`);
+      }
+    });
+  }
 
-  document.getElementById("exportPdfBtn").addEventListener("click", () => {
-    alert("To generate local PDF, run: node scripts/render_bridge.js --template " + appState.settings.templateName + " --locale " + appState.settings.locale + " --pdf");
-  });
+  const exportPdfBtn = document.getElementById("exportPdfBtn");
+  if (exportPdfBtn) {
+    exportPdfBtn.addEventListener("click", () => {
+      alert("To generate local PDF, run: node scripts/render_bridge.js --template " + appState.settings.templateName + " --locale " + appState.settings.locale + " --pdf");
+    });
+  }
 }
 
 function renderAll() {
-  // Update form values from profile state
   if (!appState.profile) return;
-  document.getElementById("basicsFullName").value = appState.profile.basics?.fullName || "";
-  document.getElementById("basicsCurrentRole").value = appState.profile.basics?.currentRole || "";
-  document.getElementById("basicsEmail").value = appState.profile.basics?.email || "";
-  document.getElementById("basicsPhone").value = appState.profile.basics?.phone || "";
-  document.getElementById("localeSelect").value = appState.profile.locale || "en";
+  
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val || "";
+  };
 
-  document.getElementById("filterTagsInput").value = appState.settings.tags.join(", ");
-  document.getElementById("filterIncludeInput").value = appState.settings.include.join(", ");
-  document.getElementById("filterExcludeInput").value = appState.settings.exclude.join(", ");
+  setVal("basicsFullName", appState.profile.basics?.fullName);
+  setVal("basicsCurrentRole", appState.profile.basics?.currentRole);
+  setVal("basicsEmail", appState.profile.basics?.email);
+  setVal("basicsPhone", appState.profile.basics?.phone);
+  setVal("localeSelect", appState.profile.locale || "en");
+
+  setVal("filterTagsInput", appState.settings.tags.join(", "));
+  setVal("filterIncludeInput", appState.settings.include.join(", "));
+  setVal("filterExcludeInput", appState.settings.exclude.join(", "));
 
   renderEditorLists();
   renderPreview();
@@ -350,30 +331,38 @@ async function renderPreview() {
       exclude: appState.settings.exclude
     });
 
-    // Update iframe
     const iframe = document.getElementById("previewIframe");
-    const doc = iframe.contentDocument || iframe.contentWindow.document;
-    doc.open();
-    doc.write(previewResult.html);
-    doc.close();
+    if (iframe) {
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      doc.open();
+      doc.write(previewResult.html);
+      doc.close();
+    }
 
-    // Update quality status
     const badgeContainer = document.getElementById("qualityBadgeContainer");
     const qualityBanner = document.getElementById("qualityBanner");
     const quality = previewResult.quality;
 
-    if (quality.valid && quality.warnings.length === 0) {
-      badgeContainer.innerHTML = `<span class="badge success">Quality OK</span>`;
-      qualityBanner.className = "quality-banner";
-      qualityBanner.innerHTML = `<strong>Quality Status:</strong> All checks passed successfully.`;
-    } else if (quality.valid) {
-      badgeContainer.innerHTML = `<span class="badge warning">${quality.warnings.length} Warning(s)</span>`;
-      qualityBanner.className = "quality-banner";
-      qualityBanner.innerHTML = `<strong>Quality Warnings:</strong><br>` + quality.warnings.map(w => `• ${w}`).join("<br>");
-    } else {
-      badgeContainer.innerHTML = `<span class="badge error">${quality.errors.length} Error(s)</span>`;
-      qualityBanner.className = "quality-banner has-errors";
-      qualityBanner.innerHTML = `<strong>Quality Errors:</strong><br>` + quality.errors.map(e => `• ${e}`).join("<br>");
+    if (badgeContainer && quality) {
+      if (quality.valid && quality.warnings.length === 0) {
+        badgeContainer.innerHTML = `<span class="badge success">Quality OK</span>`;
+        if (qualityBanner) {
+          qualityBanner.className = "quality-banner";
+          qualityBanner.innerHTML = `<strong>Quality Status:</strong> All checks passed successfully.`;
+        }
+      } else if (quality.valid) {
+        badgeContainer.innerHTML = `<span class="badge warning">${quality.warnings.length} Warning(s)</span>`;
+        if (qualityBanner) {
+          qualityBanner.className = "quality-banner";
+          qualityBanner.innerHTML = `<strong>Quality Warnings:</strong><br>` + quality.warnings.map(w => `• ${w}`).join("<br>");
+        }
+      } else {
+        badgeContainer.innerHTML = `<span class="badge error">${quality.errors.length} Error(s)</span>`;
+        if (qualityBanner) {
+          qualityBanner.className = "quality-banner has-errors";
+          qualityBanner.innerHTML = `<strong>Quality Errors:</strong><br>` + quality.errors.map(e => `• ${e}`).join("<br>");
+        }
+      }
     }
   } catch (err) {
     console.error("Failed to render preview:", err);
