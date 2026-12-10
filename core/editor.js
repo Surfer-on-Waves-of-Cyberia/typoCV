@@ -1,3 +1,5 @@
+import { validateCv } from "./validate_cv.js";
+
 /**
  * Creates a valid, schema-aligned empty CV object.
  * Pure function: does not read files, access filesystem, or depend on CLI/UI.
@@ -9,7 +11,7 @@
 export function createEmptyProfile(options = {}) {
   const locale = options.locale || "en";
 
-  return {
+  const profile = {
     schemaVersion: 1,
     locale,
     basics: {
@@ -22,6 +24,25 @@ export function createEmptyProfile(options = {}) {
     languages: [],
     achievements: []
   };
+
+  const validation = validateCv(profile);
+  if (!validation.valid) {
+    throw new Error(`Schema validation failed for created profile: ${JSON.stringify(validation.errors)}`);
+  }
+
+  return profile;
+}
+
+/**
+ * Helper to validate an updated profile and throw clear schema errors if invalid.
+ * @param {Object} profile
+ */
+function assertValidProfile(profile) {
+  const validation = validateCv(profile);
+  if (!validation.valid) {
+    const errorDetails = validation.errors.map(e => `${e.path}: ${e.message}`).join("; ");
+    throw new Error(`Schema validation failed: ${errorDetails}`);
+  }
 }
 
 /**
@@ -54,10 +75,13 @@ export function updateBasics(profile, updates) {
     }
   }
 
-  return {
+  const updated = {
     ...profile,
     basics: newBasics
   };
+
+  assertValidProfile(updated);
+  return updated;
 }
 
 /**
@@ -96,14 +120,13 @@ export function updateProfileField(profile, path, value) {
     throw new Error(`Unknown or invalid profile path: ${segments.join(".")}`);
   }
 
+  let updated;
   if (segments.length === 1) {
-    return {
+    updated = {
       ...profile,
       [topKey]: value
     };
-  }
-
-  if (topKey === "basics") {
+  } else if (topKey === "basics") {
     const basics = profile.basics || {};
     const basicsSubKey = segments[1];
     const allowedBasicsKeys = ["fullName", "currentRole", "phone", "email", "photo", "address", "links"];
@@ -113,16 +136,14 @@ export function updateProfileField(profile, path, value) {
     }
 
     if (segments.length === 2) {
-      return {
+      updated = {
         ...profile,
         basics: {
           ...basics,
           [basicsSubKey]: value
         }
       };
-    }
-
-    if (basicsSubKey === "address") {
+    } else if (basicsSubKey === "address") {
       const address = basics.address || {};
       const addrField = segments[2];
       const allowedAddressKeys = ["street", "postalCode", "city", "region", "country"];
@@ -131,7 +152,7 @@ export function updateProfileField(profile, path, value) {
         throw new Error(`Unknown or invalid profile path: ${segments.join(".")}`);
       }
 
-      return {
+      updated = {
         ...profile,
         basics: {
           ...basics,
@@ -141,9 +162,7 @@ export function updateProfileField(profile, path, value) {
           }
         }
       };
-    }
-
-    if (basicsSubKey === "photo") {
+    } else if (basicsSubKey === "photo") {
       const photo = basics.photo || {};
       const photoField = segments[2];
       const allowedPhotoKeys = ["path", "alt"];
@@ -152,7 +171,7 @@ export function updateProfileField(profile, path, value) {
         throw new Error(`Unknown or invalid profile path: ${segments.join(".")}`);
       }
 
-      return {
+      updated = {
         ...profile,
         basics: {
           ...basics,
@@ -162,10 +181,15 @@ export function updateProfileField(profile, path, value) {
           }
         }
       };
+    } else {
+      throw new Error(`Unknown or invalid profile path: ${segments.join(".")}`);
     }
+  } else {
+    throw new Error(`Unknown or invalid profile path: ${segments.join(".")}`);
   }
 
-  throw new Error(`Unknown or invalid profile path: ${segments.join(".")}`);
+  assertValidProfile(updated);
+  return updated;
 }
 
 /**
@@ -202,10 +226,13 @@ export function addItem(profile, section, item) {
     throw new Error(`Item with id "${item.id}" already exists in section "${section}"`);
   }
 
-  return {
+  const updated = {
     ...profile,
     [section]: [...currentList, { ...item }]
   };
+
+  assertValidProfile(updated);
+  return updated;
 }
 
 /**
@@ -238,10 +265,13 @@ export function removeItem(profile, section, id) {
     throw new Error(`Item with id "${id}" not found in section "${section}"`);
   }
 
-  return {
+  const updated = {
     ...profile,
     [section]: currentList.filter(item => item.id !== id)
   };
+
+  assertValidProfile(updated);
+  return updated;
 }
 
 /**
@@ -290,10 +320,13 @@ export function updateItem(profile, section, id, updates) {
   const newList = [...currentList];
   newList[index] = updatedItem;
 
-  return {
+  const updated = {
     ...profile,
     [section]: newList
   };
+
+  assertValidProfile(updated);
+  return updated;
 }
 
 /**
@@ -343,8 +376,11 @@ export function reorderItem(profile, section, id, newIndex) {
   const [movedItem] = newList.splice(oldIndex, 1);
   newList.splice(newIndex, 0, movedItem);
 
-  return {
+  const updated = {
     ...profile,
     [section]: newList
   };
+
+  assertValidProfile(updated);
+  return updated;
 }

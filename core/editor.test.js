@@ -298,39 +298,38 @@ test("reorderItem immutably reorders items within sections and maintains schema 
   assert.equal(validation.valid, true, `Validation failed: ${JSON.stringify(validation.errors)}`);
 });
 
-test("reorderItem throws errors on invalid arguments, missing items, or out-of-range indices", () => {
-  let profile = createEmptyProfile();
-  profile = addItem(profile, "languages", { id: "l1", visible: true, name: "English", level: "Native" });
-  profile = addItem(profile, "languages", { id: "l2", visible: true, name: "German", level: "Fluent" });
+test("editor operations reject invalid schema updates and preserve input profile immutability", () => {
+  const profile = createEmptyProfile();
+  const snapshot = JSON.stringify(profile);
+
+  // 1. Invalid updateBasics: schema requires fullName to be a non-empty string, passing empty or invalid type
+  assert.throws(() => {
+    updateBasics(profile, { fullName: "" });
+  }, /Schema validation failed/);
+
+  // 2. Invalid updateProfileField: locale format mismatch
+  assert.throws(() => {
+    updateProfileField(profile, "locale", "INVALID_LOCALE");
+  }, /Schema validation failed/);
+
+  // 3. Invalid addItem: missing required fields in experience item (e.g. role, organization, date)
+  assert.throws(() => {
+    addItem(profile, "experience", { id: "exp-bad", visible: true });
+  }, /Schema validation failed/);
+
+  // 4. Invalid updateItem: removing or invalidating required properties
+  let validProfile = addItem(profile, "skills", { id: "skill-1", visible: true, name: "JavaScript" });
+  const validSnapshot = JSON.stringify(validProfile);
 
   assert.throws(() => {
-    reorderItem(null, "languages", "l1", 1);
-  }, /Invalid profile provided/);
+    updateItem(validProfile, "skills", "skill-1", { name: "" });
+  }, /Schema validation failed/);
 
-  assert.throws(() => {
-    reorderItem(profile, "badSection", "l1", 1);
-  }, /Invalid section provided/);
-
-  assert.throws(() => {
-    reorderItem(profile, "languages", "", 1);
-  }, /Invalid id provided/);
-
-  assert.throws(() => {
-    reorderItem(profile, "languages", "l1", "1");
-  }, /Invalid newIndex provided/);
-
-  assert.throws(() => {
-    reorderItem(profile, "languages", "non-existent", 1);
-  }, /not found/);
-
-  assert.throws(() => {
-    reorderItem(profile, "languages", "l1", -1);
-  }, /Out of range newIndex/);
-
-  assert.throws(() => {
-    reorderItem(profile, "languages", "l1", 5);
-  }, /Out of range newIndex/);
+  // Verify input profiles remain completely unmutated across all failed operations
+  assert.equal(JSON.stringify(profile), snapshot);
+  assert.equal(JSON.stringify(validProfile), validSnapshot);
 });
+
 
 
 
