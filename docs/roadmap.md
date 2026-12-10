@@ -21,17 +21,32 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Detect and adapt other reliable HTML/CSS layouts in `templates/`.
 - [x] Generalize renderer to preserve flexibility across many templates.
 - [x] For every template, make a German and an English version of it.
-- [x] Review the documents and create an ready-to-use instruction on CLI interface.
+- [x] Review the documents and create a ready-to-use instruction on CLI interface.
 
-## Phase 3: Multi-Platform (v1.0.0)
+## Phase 3: Core Profile Data Engine & CLI Editor (v0.8.0)
 
-- [ ] Build a clean, modern shared web UI (vanilla HTML/CSS/JS) for language selection, tag filtering, `include`/`exclude` overrides, live preview, and export.
+- [x] Scaffold `core/editor.js` with pure empty-profile initialization (`createEmptyProfile`) aligned with [`core/cv_schema.js`](../core/cv_schema.js) and unit tests (`core/editor.test.js`).
+- [ ] Implement immutable `basics` and top-level metadata update helpers in `core/editor.js` (supporting nested/localized fields) with unit tests.
+- [ ] Implement pure collection item creation (`addItem`) and deletion (`removeItem`) across CV sections (`education`, `experience`, `projects`, `skills`, `languages`) with unique ID checks and unit tests.
+- [ ] Implement pure collection item updating (`updateItem`) and reordering (`moveItem` / `reorderItems`) in `core/editor.js` with unit tests.
+- [ ] Connect live schema validation from `core/` so structural or field errors are caught before persisting changes.
+- [ ] Expose profile editing and validation workflows through lightweight terminal/CLI helpers in `scripts/` reading from and writing to `user/cv.json`.
+
+## Phase 4: Assembly Pipeline, Live Preview & Export (v0.9.0)
+
+- [ ] Connect profile editing, locale switching, OR-tag filtering, and manual per-item `include`/`exclude` overrides into a unified local assembly pipeline.
+- [ ] Add live template preview across all localized (`_de` / `_en`) layouts in `templates/` using the generalized renderer in `core/render_html.js`.
+- [ ] Connect local HTML and PDF export directly from the preview and assembly workflow.
+
+## Phase 5: Shared Visual UI, Multi-Platform Shells & Release (v1.0.0)
+
+- [ ] Build a clean, modern shared web UI (vanilla HTML/CSS/JS) on top of the `core/` editor, assembly, preview, and export engines.
 - [ ] Wrap the shared UI with Electron for the desktop app on PC, supporting local `user/` file access and local PDF export.
 - [ ] Wrap the shared UI with Capacitor for Android, connecting local device storage and file open/share actions.
 - [ ] Refine the mobile UI for modern phone screens (touch targets, spacing, readability, export flow) and keep `presets/` deferred until the core workflow is stable.
-- [ ] Ship `v1.0` as a local-first release with multiple templates, export, and PC/Android/dev-CLI support without mandatory cloud dependencies.
+- [ ] Ship `v1.0.0` as a local-first release with multiple templates, profile editing, export, and PC/Android/dev-CLI support without mandatory cloud dependencies.
 
-## Phase 4: Optional Privacy-Aware Cloud & AI Layers
+## Phase 6: Optional Privacy-Aware Cloud & AI Layers
 
 - [ ] Add optional self-hosted sync or personal portfolio hosting without making cloud access mandatory for core usage.
 - [ ] Explore privacy-preserving text refinement using open-source models (such as Mistral or Llama) only after client-side redaction of personal data.
