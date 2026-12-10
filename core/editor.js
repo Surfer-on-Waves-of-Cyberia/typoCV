@@ -167,3 +167,79 @@ export function updateProfileField(profile, path, value) {
 
   throw new Error(`Unknown or invalid profile path: ${segments.join(".")}`);
 }
+
+/**
+ * Immutably adds an item to a collection section in a CV profile.
+ * Enforces unique IDs across the section and validates section name.
+ * Pure function: does not mutate input profile or item.
+ *
+ * @param {Object} profile - CV profile object
+ * @param {string} section - Collection section name ("education", "experience", "projects", "skills", "languages", "achievements")
+ * @param {Object} item - Item object to add (must include a unique `id`)
+ * @returns {Object} New updated profile object
+ */
+export function addItem(profile, section, item) {
+  if (!profile || typeof profile !== "object") {
+    throw new Error("Invalid profile provided to addItem");
+  }
+
+  const allowedSections = ["education", "experience", "projects", "skills", "languages", "achievements"];
+  if (!allowedSections.includes(section)) {
+    throw new Error(`Invalid section provided to addItem: ${section}`);
+  }
+
+  if (!item || typeof item !== "object") {
+    throw new Error("Invalid item provided to addItem");
+  }
+
+  if (!item.id || typeof item.id !== "string" || item.id.trim() === "") {
+    throw new Error("Item must include a valid non-empty string 'id'");
+  }
+
+  const currentList = Array.isArray(profile[section]) ? profile[section] : [];
+
+  if (currentList.some(existing => existing.id === item.id)) {
+    throw new Error(`Item with id "${item.id}" already exists in section "${section}"`);
+  }
+
+  return {
+    ...profile,
+    [section]: [...currentList, { ...item }]
+  };
+}
+
+/**
+ * Immutably removes an item by ID from a collection section in a CV profile.
+ * Pure function: does not mutate input profile.
+ *
+ * @param {Object} profile - CV profile object
+ * @param {string} section - Collection section name ("education", "experience", "projects", "skills", "languages", "achievements")
+ * @param {string} id - ID of the item to remove
+ * @returns {Object} New updated profile object
+ */
+export function removeItem(profile, section, id) {
+  if (!profile || typeof profile !== "object") {
+    throw new Error("Invalid profile provided to removeItem");
+  }
+
+  const allowedSections = ["education", "experience", "projects", "skills", "languages", "achievements"];
+  if (!allowedSections.includes(section)) {
+    throw new Error(`Invalid section provided to removeItem: ${section}`);
+  }
+
+  if (!id || typeof id !== "string" || id.trim() === "") {
+    throw new Error("Invalid id provided to removeItem");
+  }
+
+  const currentList = Array.isArray(profile[section]) ? profile[section] : [];
+  const index = currentList.findIndex(item => item.id === id);
+
+  if (index === -1) {
+    throw new Error(`Item with id "${id}" not found in section "${section}"`);
+  }
+
+  return {
+    ...profile,
+    [section]: currentList.filter(item => item.id !== id)
+  };
+}
