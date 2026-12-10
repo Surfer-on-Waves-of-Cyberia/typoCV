@@ -1,0 +1,13 @@
+{
+  "name": "typocv-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "electron/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^28.0.0"
+  }
+}

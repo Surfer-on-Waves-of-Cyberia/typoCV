@@ -46,9 +46,9 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 ## Phase 5: Shared Visual UI, Multi-Platform Shells & Release (v1.0.0)
 
 - [x] Design the state/action contract and layout structure for the shared web UI (vanilla HTML/CSS/JS) over `core/` (`editor`, `assembly`, `preview`, `export`).
-- [ ] Implement the profile editor and assembly/preset/tag controls in the shared web UI.
-- [ ] Implement live template/locale preview and HTML/PDF export actions (including quality warnings and error states) in the shared web UI.
-- [ ] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
+- [x] Implement the profile editor and assembly/preset/tag controls in the shared web UI.
+- [x] Implement live template/locale preview and HTML/PDF export actions (including quality warnings and error states) in the shared web UI.
+- [x] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
 - [ ] Verify the Electron desktop build end-to-end and document desktop usage.
 - [ ] Wrap the shared UI in a Capacitor shell for Android with local storage access and file open/share integration.
 - [ ] Adapt the mobile UI for phone screens (touch targets, spacing, typography, export/share flow) and test on Android.
