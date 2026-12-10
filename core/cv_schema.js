@@ -219,6 +219,32 @@ export const cvSchema = {
     achievements: {
       type: "array",
       items: { $ref: "#/$defs/achievementItem" }
+    },
+    presets: {
+      type: "object",
+      additionalProperties: {
+        type: "object",
+        required: ["locale"],
+        additionalProperties: false,
+        properties: {
+          locale: {
+            type: "string",
+            pattern: "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          tags: {
+            type: "array",
+            items: { type: "string", minLength: 1 }
+          },
+          include: {
+            type: "array",
+            items: { type: "string", minLength: 1 }
+          },
+          exclude: {
+            type: "array",
+            items: { type: "string", minLength: 1 }
+          }
+        }
+      }
     }
   }
 };

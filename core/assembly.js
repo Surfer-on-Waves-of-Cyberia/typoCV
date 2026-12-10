@@ -63,3 +63,46 @@ export function assembleCv(cvData, options = {}) {
 
   return assembled;
 }
+
+/**
+ * Assembles a CV dataset using a named build preset defined in cvData.presets.
+ * 
+ * @param {Object} cvData - The parsed CV data object matching cvSchema.
+ * @param {string} presetName - The name of the preset to load from cvData.presets.
+ * @param {Object} [options] - Additional assembly overrides or validation flags.
+ * @param {boolean} [options.validate=true] - Whether to validate cvData against schema.
+ * @returns {Object} An assembled, filtered, and localized CV data object according to the preset.
+ * @throws {Error} If the preset does not exist or validation fails.
+ */
+export function assembleWithPreset(cvData, presetName, options = {}) {
+  if (!cvData || typeof cvData !== 'object') {
+    throw new TypeError('cvData must be a valid object');
+  }
+
+  const shouldValidate = options.validate !== false;
+  if (shouldValidate) {
+    const validationResult = validateCv(cvData);
+    if (!validationResult.valid) {
+      const errorMessages = validationResult.errors
+        .map(e => `  - ${e.path}: ${e.message}`)
+        .join('\n');
+      throw new Error(`CV data validation failed during preset assembly:\n${errorMessages}`);
+    }
+  }
+
+  const presets = cvData.presets || {};
+  if (!presets[presetName]) {
+    throw new Error(`Build preset '${presetName}' not found in cvData.presets`);
+  }
+
+  const preset = presets[presetName];
+
+  // Merge preset options into assembleCv options
+  return assembleCv(cvData, {
+    locale: preset.locale,
+    tags: preset.tags,
+    include: preset.include,
+    exclude: preset.exclude,
+    validate: false // already validated above if requested
+  });
+}

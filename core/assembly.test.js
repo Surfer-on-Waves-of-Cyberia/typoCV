@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { assembleCv } from './assembly.js';
+import { assembleCv, assembleWithPreset } from './assembly.js';
 
 const exampleUrl = new URL('../docs/cv_example.json', import.meta.url);
 const exampleData = JSON.parse(readFileSync(exampleUrl, 'utf8'));
@@ -75,4 +75,44 @@ test('assembleCv handles synthetic edge-case fixtures correctly', () => {
   assert.strictEqual(assembled.locale, 'de');
   assert.strictEqual(assembled.basics.fullName, 'Muster Person');
   assert.strictEqual(assembled.meta.fallbackUsed, false);
+});
+
+test('assembleWithPreset handles valid presets, missing presets, validation, and include/exclude/tag precedence', () => {
+  const dataWithPresets = {
+    ...exampleData,
+    presets: {
+      devEn: {
+        locale: 'en',
+        tags: ['js'],
+        include: ['exp-01']
+      },
+      devDe: {
+        locale: 'de',
+        tags: ['cs'],
+        exclude: ['edu-01']
+      }
+    }
+  };
+
+  // 1. Valid preset assembly
+  const assembledDevEn = assembleWithPreset(dataWithPresets, 'devEn');
+  assert.strictEqual(assembledDevEn.locale, 'en');
+  assert.strictEqual(assembledDevEn.experience.length, 1);
+
+  // 2. Missing preset throws error
+  assert.throws(() => {
+    assembleWithPreset(dataWithPresets, 'nonExistent');
+  }, /Build preset 'nonExistent' not found/);
+
+  // 3. Invalid CV schema with presets throws error
+  const invalidDataWithPresets = { ...dataWithPresets, schemaVersion: 999 };
+  assert.throws(() => {
+    assembleWithPreset(invalidDataWithPresets, 'devEn');
+  }, /CV data validation failed during preset assembly/);
+
+  // 4. Preset tag filtering & exclude/include precedence
+  const assembledDevDe = assembleWithPreset(dataWithPresets, 'devDe');
+  assert.strictEqual(assembledDevDe.locale, 'de');
+  assert.strictEqual(assembledDevDe.meta.fallbackUsed, true);
+  assert.strictEqual(assembledDevDe.education.length, 0); // excluded
 });

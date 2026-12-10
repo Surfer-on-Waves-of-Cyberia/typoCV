@@ -32,11 +32,16 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Connect live schema validation from [`core/validate_cv.js`](core/validate_cv.js:1).
 - [x] Expose profile editing and validation workflows through CLI helpers (`scripts/edit_cv.js:1`) with end-to-end integration tests (`scripts/edit_cv.test.js:1`) and document CLI usage in [`docs/cli_workflow.md`](docs/cli_workflow.md:1).
 
-## Phase 4: Assembly Pipeline, Live Preview & Export (v0.9.0)
+## Phase 4: Assembly Pipeline, Presets & Live Preview (v0.9.0)
 
-- [ ] Connect profile editing, locale switching, OR-tag filtering, and manual per-item `include`/`exclude` overrides into a unified local assembly pipeline.
-- [ ] Add live template preview across all localized (`_de` / `_en`) layouts in `templates/` using the generalized renderer in `core/render_html.js`.
-- [ ] Connect local HTML and PDF export directly from the preview and assembly workflow.
+- [x] Implement a pure `assembleCv` pipeline in `core/` handling locale selection (`en` / `de`), OR-tag filtering, and per-item `include` / `exclude` overrides without mutating the source profile.
+- [x] Define and test precedence rules across `exclude`, `include`, tag filters, and empty filter results with unit tests.
+- [x] Wire locale, tag filters, and manual item selection into the CLI / build workflow and connect them to the generalized renderer in `core/render_html.js`.
+- [x] Add named build presets (storing locale, OR-tags, and `include`/`exclude` overrides)
+- [ ] Connect named build presets to the CLI / build script so a target role or market can be assembled in a single command.
+- [ ] Add pre-export completeness and quality checks on assembled CV data (detecting empty key sections after filtering, missing localized fields for the selected locale, and basic layout/content warnings).
+- [ ] Add live template preview across localized (`_de` / `_en`) layouts in `templates/` with template and locale switching.
+- [ ] Connect local HTML and PDF export directly from the preview/assembly workflow, surfacing pre-export warnings and explicit errors with integration/smoke tests.
 
 ## Phase 5: Shared Visual UI, Multi-Platform Shells & Release (v1.0.0)
 
@@ -46,7 +51,10 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [ ] Refine the mobile UI for modern phone screens (touch targets, spacing, readability, export flow) and keep `presets/` deferred until the core workflow is stable.
 - [ ] Ship `v1.0.0` as a local-first release with multiple templates, profile editing, export, and PC/Android/dev-CLI support without mandatory cloud dependencies.
 
-## Phase 6: Optional Privacy-Aware Cloud & AI Layers
+## Future / Deferred Ideas (Post-v1.0.0)
 
+- [ ] Decouple skill categories and template slots from a single IT/media profile by introducing dynamic/generic skill-group rendering and domain-specific presets/templates across different professions.
+- [ ] Theme / styling editor (customizable tokens/variables across templates without bloating v0.9.0).
+- [ ] Post-assembly visual/layout editor (Canva-like fine adjustments and local tweaks on top of assembled/rendered output before final export).
 - [ ] Add optional self-hosted sync or personal portfolio hosting without making cloud access mandatory for core usage.
 - [ ] Explore privacy-preserving text refinement using open-source models (such as Mistral or Llama) only after client-side redaction of personal data.
