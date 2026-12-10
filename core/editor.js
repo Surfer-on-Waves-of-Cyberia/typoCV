@@ -243,3 +243,108 @@ export function removeItem(profile, section, id) {
     [section]: currentList.filter(item => item.id !== id)
   };
 }
+
+/**
+ * Immutably updates an existing item by ID within a collection section in a CV profile.
+ * Supports partial updates (merges updates with existing item) and preserves ID.
+ * Pure function: does not mutate input profile or updates object.
+ *
+ * @param {Object} profile - CV profile object
+ * @param {string} section - Collection section name ("education", "experience", "projects", "skills", "languages", "achievements")
+ * @param {string} id - ID of the item to update
+ * @param {Object} updates - Partial or full property updates to apply to the item
+ * @returns {Object} New updated profile object
+ */
+export function updateItem(profile, section, id, updates) {
+  if (!profile || typeof profile !== "object") {
+    throw new Error("Invalid profile provided to updateItem");
+  }
+
+  const allowedSections = ["education", "experience", "projects", "skills", "languages", "achievements"];
+  if (!allowedSections.includes(section)) {
+    throw new Error(`Invalid section provided to updateItem: ${section}`);
+  }
+
+  if (!id || typeof id !== "string" || id.trim() === "") {
+    throw new Error("Invalid id provided to updateItem");
+  }
+
+  if (!updates || typeof updates !== "object") {
+    throw new Error("Invalid updates provided to updateItem");
+  }
+
+  const currentList = Array.isArray(profile[section]) ? profile[section] : [];
+  const index = currentList.findIndex(item => item.id === id);
+
+  if (index === -1) {
+    throw new Error(`Item with id "${id}" not found in section "${section}"`);
+  }
+
+  const existingItem = currentList[index];
+  const updatedItem = {
+    ...existingItem,
+    ...updates,
+    id: existingItem.id // Ensure ID cannot be overwritten accidentally
+  };
+
+  const newList = [...currentList];
+  newList[index] = updatedItem;
+
+  return {
+    ...profile,
+    [section]: newList
+  };
+}
+
+/**
+ * Immutably reorders an item within a collection section in a CV profile by moving it to a new index.
+ * Pure function: does not mutate input profile.
+ *
+ * @param {Object} profile - CV profile object
+ * @param {string} section - Collection section name ("education", "experience", "projects", "skills", "languages", "achievements")
+ * @param {string} id - ID of the item to reorder
+ * @param {number} newIndex - Target zero-based index for the item
+ * @returns {Object} New updated profile object
+ */
+export function reorderItem(profile, section, id, newIndex) {
+  if (!profile || typeof profile !== "object") {
+    throw new Error("Invalid profile provided to reorderItem");
+  }
+
+  const allowedSections = ["education", "experience", "projects", "skills", "languages", "achievements"];
+  if (!allowedSections.includes(section)) {
+    throw new Error(`Invalid section provided to reorderItem: ${section}`);
+  }
+
+  if (!id || typeof id !== "string" || id.trim() === "") {
+    throw new Error("Invalid id provided to reorderItem");
+  }
+
+  if (typeof newIndex !== "number" || !Number.isInteger(newIndex)) {
+    throw new Error("Invalid newIndex provided to reorderItem: must be an integer");
+  }
+
+  const currentList = Array.isArray(profile[section]) ? profile[section] : [];
+  const oldIndex = currentList.findIndex(item => item.id === id);
+
+  if (oldIndex === -1) {
+    throw new Error(`Item with id "${id}" not found in section "${section}"`);
+  }
+
+  if (newIndex < 0 || newIndex >= currentList.length) {
+    throw new Error(`Out of range newIndex provided to reorderItem: ${newIndex} (list length: ${currentList.length})`);
+  }
+
+  if (oldIndex === newIndex) {
+    return { ...profile };
+  }
+
+  const newList = [...currentList];
+  const [movedItem] = newList.splice(oldIndex, 1);
+  newList.splice(newIndex, 0, movedItem);
+
+  return {
+    ...profile,
+    [section]: newList
+  };
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEmptyProfile, updateBasics, updateProfileField, addItem, removeItem } from "./editor.js";
+import { createEmptyProfile, updateBasics, updateProfileField, addItem, removeItem, updateItem, reorderItem } from "./editor.js";
 import { validateCv } from "./validate_cv.js";
 
 test("createEmptyProfile returns default structure and is valid according to schema", () => {
@@ -219,5 +219,118 @@ test("removeItem handles missing IDs, invalid sections, and invalid profiles gra
     removeItem(profile, "experience", "");
   }, /Invalid id provided/);
 });
+
+test("updateItem immutably updates item fields across sections and maintains schema validity", () => {
+  let profile = createEmptyProfile();
+  const expItem = {
+    id: "exp-1",
+    visible: true,
+    role: "Developer",
+    organization: "Tech Corp",
+    date: "2022 - 2023"
+  };
+  profile = addItem(profile, "experience", expItem);
+  const snapshot = JSON.stringify(profile);
+
+  const updated = updateItem(profile, "experience", "exp-1", {
+    role: "Senior Developer",
+    location: "Remote"
+  });
+
+  // Verify immutability
+  assert.equal(JSON.stringify(profile), snapshot);
+
+  // Verify update applied correctly and id preserved
+  assert.equal(updated.experience[0].id, "exp-1");
+  assert.equal(updated.experience[0].role, "Senior Developer");
+  assert.equal(updated.experience[0].organization, "Tech Corp");
+  assert.equal(updated.experience[0].location, "Remote");
+
+  const validation = validateCv(updated);
+  assert.equal(validation.valid, true, `Validation failed: ${JSON.stringify(validation.errors)}`);
+});
+
+test("updateItem throws errors on invalid profile, section, id, or missing item", () => {
+  const profile = createEmptyProfile();
+
+  assert.throws(() => {
+    updateItem(null, "experience", "exp-1", { role: "New" });
+  }, /Invalid profile provided/);
+
+  assert.throws(() => {
+    updateItem(profile, "invalidSection", "exp-1", { role: "New" });
+  }, /Invalid section provided/);
+
+  assert.throws(() => {
+    updateItem(profile, "experience", "", { role: "New" });
+  }, /Invalid id provided/);
+
+  assert.throws(() => {
+    updateItem(profile, "experience", "non-existent", { role: "New" });
+  }, /not found/);
+
+  assert.throws(() => {
+    updateItem(profile, "experience", "exp-1", null);
+  }, /Invalid updates provided/);
+});
+
+test("reorderItem immutably reorders items within sections and maintains schema validity", () => {
+  let profile = createEmptyProfile();
+  profile = addItem(profile, "skills", { id: "s1", visible: true, name: "JavaScript", level: "Expert" });
+  profile = addItem(profile, "skills", { id: "s2", visible: true, name: "Python", level: "Advanced" });
+  profile = addItem(profile, "skills", { id: "s3", visible: true, name: "Rust", level: "Intermediate" });
+
+  const snapshot = JSON.stringify(profile);
+
+  // Move s3 (index 2) to index 0
+  const updated = reorderItem(profile, "skills", "s3", 0);
+
+  // Verify immutability
+  assert.equal(JSON.stringify(profile), snapshot);
+
+  // Verify new order: s3, s1, s2
+  assert.equal(updated.skills.length, 3);
+  assert.equal(updated.skills[0].id, "s3");
+  assert.equal(updated.skills[1].id, "s1");
+  assert.equal(updated.skills[2].id, "s2");
+
+  const validation = validateCv(updated);
+  assert.equal(validation.valid, true, `Validation failed: ${JSON.stringify(validation.errors)}`);
+});
+
+test("reorderItem throws errors on invalid arguments, missing items, or out-of-range indices", () => {
+  let profile = createEmptyProfile();
+  profile = addItem(profile, "languages", { id: "l1", visible: true, name: "English", level: "Native" });
+  profile = addItem(profile, "languages", { id: "l2", visible: true, name: "German", level: "Fluent" });
+
+  assert.throws(() => {
+    reorderItem(null, "languages", "l1", 1);
+  }, /Invalid profile provided/);
+
+  assert.throws(() => {
+    reorderItem(profile, "badSection", "l1", 1);
+  }, /Invalid section provided/);
+
+  assert.throws(() => {
+    reorderItem(profile, "languages", "", 1);
+  }, /Invalid id provided/);
+
+  assert.throws(() => {
+    reorderItem(profile, "languages", "l1", "1");
+  }, /Invalid newIndex provided/);
+
+  assert.throws(() => {
+    reorderItem(profile, "languages", "non-existent", 1);
+  }, /not found/);
+
+  assert.throws(() => {
+    reorderItem(profile, "languages", "l1", -1);
+  }, /Out of range newIndex/);
+
+  assert.throws(() => {
+    reorderItem(profile, "languages", "l1", 5);
+  }, /Out of range newIndex/);
+});
+
 
 

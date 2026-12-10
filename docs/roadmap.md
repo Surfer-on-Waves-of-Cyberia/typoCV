@@ -28,7 +28,7 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Scaffold `core/editor.js` with pure empty-profile initialization (`createEmptyProfile`) aligned with [`core/cv_schema.js`](../core/cv_schema.js) and unit tests (`core/editor.test.js`).
 - [x] Implement immutable `basics` and top-level metadata update helpers in `core/editor.js` (supporting nested/localized fields) with unit tests.
 - [x] Implement pure collection item creation (`addItem`) and deletion (`removeItem`) across CV sections (`education`, `experience`, `projects`, `skills`, `languages`) with unique ID checks and unit tests.
-- [ ] Implement pure collection item updating (`updateItem`) and reordering (`moveItem` / `reorderItems`) in `core/editor.js` with unit tests.
+- [x] Implement pure collection item updating (`updateItem`) and reordering (`moveItem` / `reorderItems`) in `core/editor.js` with unit tests.
 - [ ] Connect live schema validation from `core/` so structural or field errors are caught before persisting changes.
 - [ ] Expose profile editing and validation workflows through lightweight terminal/CLI helpers in `scripts/` reading from and writing to `user/cv.json`.
 
