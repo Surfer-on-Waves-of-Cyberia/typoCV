@@ -45,11 +45,15 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 
 ## Phase 5: Shared Visual UI, Multi-Platform Shells & Release (v1.0.0)
 
-- [ ] Build a clean, modern shared web UI (vanilla HTML/CSS/JS) on top of the `core/` editor, assembly, preview, and export engines.
-- [ ] Wrap the shared UI with Electron for the desktop app on PC, supporting local `user/` file access and local PDF export.
-- [ ] Wrap the shared UI with Capacitor for Android, connecting local device storage and file open/share actions.
-- [ ] Refine the mobile UI for modern phone screens (touch targets, spacing, readability, export flow) and keep `presets/` deferred until the core workflow is stable.
-- [ ] Ship `v1.0.0` as a local-first release with multiple templates, profile editing, export, and PC/Android/dev-CLI support without mandatory cloud dependencies.
+- [x] Design the state/action contract and layout structure for the shared web UI (vanilla HTML/CSS/JS) over `core/` (`editor`, `assembly`, `preview`, `export`).
+- [ ] Implement the profile editor and assembly/preset/tag controls in the shared web UI.
+- [ ] Implement live template/locale preview and HTML/PDF export actions (including quality warnings and error states) in the shared web UI.
+- [ ] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
+- [ ] Verify the Electron desktop build end-to-end and document desktop usage.
+- [ ] Wrap the shared UI in a Capacitor shell for Android with local storage access and file open/share integration.
+- [ ] Adapt the mobile UI for phone screens (touch targets, spacing, typography, export/share flow) and test on Android.
+- [ ] Run full regression and smoke checks across `core/`, CLI, templates, PC, and Android for `v1.0.0`.
+- [ ] Ship `v1.0.0` as a local-first release with multiple localized templates, editing, and export without mandatory cloud dependencies.
 
 ## Future / Deferred Ideas (Post-v1.0.0)
 
