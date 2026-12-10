@@ -30,7 +30,7 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Implement pure collection item creation (`addItem`) and deletion (`removeItem`) across CV sections (`education`, `experience`, `projects`, `skills`, `languages`) with unique ID checks and unit tests.
 - [x] Implement pure collection item updating (`updateItem`) and reordering (`reorderItems`).
 - [x] Connect live schema validation from `core/`.
-- [ ] Expose profile editing and validation workflows through lightweight terminal/CLI helpers in `scripts/` reading from and writing to `user/cv.json`.
+- [x] Expose profile editing and validation workflows through CLI helpers.
 
 ## Phase 4: Assembly Pipeline, Live Preview & Export (v0.9.0)
 
