@@ -82,7 +82,7 @@ Named build presets are stored inside the profile JSON (`presets` key in `user/c
 ## Version History
 
 - [x] `v0.5.0-proto` - Python Prototype with AI-generated Templates
-- [x] `v0.6.0-core` - Schema & core selection engine
+- [x] `v0.6.0` - Schema & core selection engine
 - [x] `v0.7.0` - Templates & first local (CLI) shell, German and English variants
 - [x] `v0.8.0` - Core profile data engine & CLI editor
 - [x] `v0.9.0` - Assembly pipeline, presets & live preview
