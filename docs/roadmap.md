@@ -54,15 +54,19 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Omit empty sections, skill groups, and fields.
 - [x] Run regression and smoke checks, update documentation and ship `v1.0.0` as a local-first release.
 
-## Phase 6: Desktop Shell — Electron (Post-v1.0.0)
+## Phase 6: Desktop Shell — Electron (`v1.1.0`)
 
-- [ ] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
-- [ ] Verify the Electron desktop build end-to-end and document desktop usage.
+- [x] Scaffold the Electron desktop shell (`apps/electron/`) with secure `main` and `preload` processes (`contextIsolation: true`) to load the built Shared Web UI without altering existing Vite workflows.
+- [ ] Implement IPC handlers and a desktop storage adapter in the UI for direct reading, writing, and file selection of JSON profiles in `user/` (or user-chosen directories).
+- [ ] Add native local HTML and PDF export via `weasyprint` (including save-dialog integration and clear error surfacing if `weasyprint` is unavailable).
+- [ ] Verify the Electron desktop build and full workflow end-to-end (edit → local save → preview → PDF export) and document desktop usage in `docs/`.
 
-## Phase 7: Mobile Shell — Android / Capacitor (Post-v1.0.0)
+## Phase 7: Mobile Shell — Android / Capacitor (`v1.2.0`)
 
-- [ ] Wrap the shared UI in a Capacitor shell for Android with local storage access and file open/share integration.
-- [ ] Adapt the mobile UI for phone screens (touch targets, spacing, typography, export/share flow) and test on Android.
+- [ ] Scaffold the Capacitor wrapper around the built Shared Web UI, generate the `android/` project, and verify baseline launch on an Android emulator or device.
+- [ ] Implement a mobile storage and file-sharing adapter (Capacitor Filesystem / Share) for persistent profile storage and exporting/sharing JSON and HTML outputs via the native Android share sheet.
+- [ ] Adapt the Shared Web UI layout for phone screens (single-column flow with editor/preview switching, larger touch targets, mobile-friendly spacing, typography, and keyboard handling).
+- [ ] Test the complete mobile workflow on Android, document APK build and usage steps in `docs/`, and ship `v1.2.0`.
 
 ## Future / Deferred Ideas
 

@@ -6,12 +6,15 @@
   "scripts": {
     "test": "node --test core/*.test.js",
     "dev": "vite",
-    "build:ui": "vite build"
+    "build:ui": "vite build",
+    "dev:electron": "env -u ELECTRON_RUN_AS_NODE ELECTRON_DEV_URL=http://localhost:5173/ui/index.html electron --no-sandbox apps/electron/main.js",
+    "start:electron": "env -u ELECTRON_RUN_AS_NODE electron --no-sandbox apps/electron/main.js"
   },
   "dependencies": {
     "ajv": "^8.20.0"
   },
   "devDependencies": {
+    "electron": "^45.7.0",
     "vite": "^8.4.2"
   }
 }
