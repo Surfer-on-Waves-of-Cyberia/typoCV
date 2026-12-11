@@ -50,7 +50,7 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Implement live template/locale preview and HTML/PDF export actions (including quality warnings and error states) in the shared web UI.
 - [x] Migrate to Vite to prevent esbuild and importmap failures in Web UI.
 - [x] Redesign the buttons, add live previews of tags and IDs.
-- [x] Fix Web UI issues (editable links, preview iframe warnings, redundant filters, and initial profile loading).
+- [x] Fix Web UI issues (editable links, preview iframe warnings, redundant filters, and initial profile loading, address).
 - [ ] Run regression and smoke checks across `core/`, CLI, templates, and Web UI for `v1.0.0`.
 - [ ] Ship `v1.0.0` as a local-first release with multiple localized templates, editing, and export without mandatory cloud dependencies.
 

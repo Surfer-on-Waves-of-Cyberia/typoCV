@@ -122,6 +122,34 @@ function setupEventListeners() {
   bindInput("basicsEmail", "basics.email");
   bindInput("basicsPhone", "basics.phone");
 
+  // Address inputs (basics.address.*): clearing a field removes that key,
+  // since the schema requires minLength 1 for any present address field.
+  const bindAddressInput = (id, field) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", (e) => {
+      try {
+        setBasicsAddressField(field, e.target.value);
+        renderPreview();
+      } catch (err) { console.error(err); }
+    });
+    el.addEventListener("change", (e) => {
+      try {
+        setBasicsAddressField(field, e.target.value);
+        renderPreview();
+      } catch (err) {
+        alert(`Address validation failed: ${err.message}`);
+        renderAll();
+      }
+    });
+  };
+
+  bindAddressInput("basicsStreet", "street");
+  bindAddressInput("basicsPostalCode", "postalCode");
+  bindAddressInput("basicsCity", "city");
+  bindAddressInput("basicsRegion", "region");
+  bindAddressInput("basicsCountry", "country");
+
   // Settings changes
   const localeSelect = document.getElementById("localeSelect");
   if (localeSelect) {
@@ -375,6 +403,11 @@ function renderAll() {
   setVal("basicsCurrentRole", appState.profile.basics?.currentRole);
   setVal("basicsEmail", appState.profile.basics?.email);
   setVal("basicsPhone", appState.profile.basics?.phone);
+  setVal("basicsStreet", appState.profile.basics?.address?.street);
+  setVal("basicsPostalCode", appState.profile.basics?.address?.postalCode);
+  setVal("basicsCity", appState.profile.basics?.address?.city);
+  setVal("basicsRegion", appState.profile.basics?.address?.region);
+  setVal("basicsCountry", appState.profile.basics?.address?.country);
   setVal("localeSelect", appState.profile.locale || "en");
 
   renderLinksEditor();
@@ -501,6 +534,29 @@ function renderFiltersLiveOverview() {
       itemsListEl.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">No items with IDs found in profile sections.</span>`;
     }
   }
+}
+
+function setBasicsAddressField(field, rawValue) {
+  const value = String(rawValue ?? "").trim();
+  const address = { ...(appState.profile.basics?.address || {}) };
+  if (value) {
+    address[field] = value;
+  } else {
+    delete address[field];
+  }
+  const basics = { ...(appState.profile.basics || {}) };
+  if (Object.keys(address).length === 0) {
+    delete basics.address;
+  } else {
+    basics.address = address;
+  }
+  const candidate = { ...appState.profile, basics };
+  const validation = validateCv(candidate);
+  if (!validation.valid) {
+    const errorDetails = validation.errors.map(e => `${e.path}: ${e.message}`).join("; ");
+    throw new Error(`Schema validation failed: ${errorDetails}`);
+  }
+  appState.profile = candidate;
 }
 
 function setBasicsLinks(links) {

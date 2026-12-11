@@ -16,10 +16,10 @@ import { assembleCv } from './assembly.js';
 function escapeHtml(str) {
   if (str == null) return '';
   return String(str)
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 }
 
@@ -217,6 +217,21 @@ function renderLanguages(languages) {
 }
 
 /**
+ * Formats a schema `basics.address` object ({ street, postalCode, city, region, country })
+ * as a single clean contact line, skipping missing/empty parts.
+ * @param {Object} address
+ * @returns {string} Raw (unescaped) address line, e.g. "Main Street 1 · 12345 Berlin · Germany"
+ */
+function formatAddress(address) {
+  if (!address || typeof address !== 'object') return '';
+  const clean = (value) => (value == null ? '' : String(value).trim());
+  const postalCity = [clean(address.postalCode), clean(address.city)].filter(Boolean).join(' ');
+  return [clean(address.street), postalCity, clean(address.region), clean(address.country)]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
  * Extracts basic info helpers and block HTML for templates.
  * @param {Object} assembledCvData
  * @returns {Object}
@@ -225,7 +240,12 @@ export function buildTemplateContext(assembledCvData) {
   const basics = assembledCvData.basics || {};
   const name = escapeHtml(basics.fullName || '');
   const targetRole = escapeHtml(basics.currentRole || '');
-  const location = escapeHtml(basics.location || '');
+  // Schema address lives at basics.address {street, postalCode, city, region, country};
+  // there is no basics.location. Fall back to it only for unvalidated legacy data.
+  const addressLine = escapeHtml(formatAddress(basics.address));
+  const legacyLocation = basics.location ? escapeHtml(basics.location) : '';
+  const location = addressLine || legacyLocation;
+  const address = addressLine || legacyLocation;
   const phone = escapeHtml(basics.phone || '');
   const email = escapeHtml(basics.email || '');
 
@@ -260,6 +280,7 @@ export function buildTemplateContext(assembledCvData) {
     NAME: name,
     TARGET_ROLE: targetRole,
     LOCATION: location,
+    ADDRESS: address,
     PHONE: phone,
     EMAIL: email,
     GITHUB: githubHtml,
