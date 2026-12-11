@@ -16,7 +16,7 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 ## Phase 2: Templates & First Local Shell (v0.7.0)
 
 - [x] Implement basic HTML renderer for the existing templates
-- [x] Build the HTML/portfolio rendering helper and connect it to lightweight Bash development scripts in `apps/` (or `scripts/`) reading from and writing into `user/`.
+- [x] Build the HTML/portfolio rendering helper and connect it to lightweight Bash development scripts in `scripts/` reading from and writing into `user/`.
 - [x] Verify local PDF generation from the same underlying dataset via the Bash dev workflow.
 - [x] Detect and adapt other reliable HTML/CSS layouts in `templates/`.
 - [x] Generalize renderer to preserve flexibility across many templates.
@@ -25,12 +25,12 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 
 ## Phase 3: Core Profile Data Engine & CLI Editor (v0.8.0)
 
-- [x] Scaffold [`core/editor.js`](core/editor.js:1) with pure empty-profile initialization (`createEmptyProfile`) aligned with [`core/cv_schema.js`](core/cv_schema.js:1) and unit tests (`core/editor.test.js:1`).
-- [x] Implement immutable `basics` and top-level metadata update helpers in [`core/editor.js`](core/editor.js:36) (supporting nested/localized fields) with unit tests.
+- [x] Scaffold [`core/editor.js`](../core/editor.js:1) with pure empty-profile initialization (`createEmptyProfile`) aligned with [`core/cv_schema.js`](../core/cv_schema.js:1) and unit tests ([`core/editor.test.js`](../core/editor.test.js:1)).
+- [x] Implement immutable `basics` and top-level metadata update helpers in [`core/editor.js`](../core/editor.js:36) (supporting nested/localized fields) with unit tests.
 - [x] Implement pure collection item creation (`addItem`) and deletion (`removeItem`) across CV sections (`education`, `experience`, `projects`, `skills`, `languages`) with unique ID checks and unit tests.
 - [x] Implement pure collection item updating (`updateItem`) and reordering (`reorderItem`).
-- [x] Connect live schema validation from [`core/validate_cv.js`](core/validate_cv.js:1).
-- [x] Expose profile editing and validation workflows through CLI helpers (`scripts/edit_cv.js:1`) with end-to-end integration tests (`scripts/edit_cv.test.js:1`) and document CLI usage in [`docs/cli_workflow.md`](docs/cli_workflow.md:1).
+- [x] Connect live schema validation from [`core/validate_cv.js`](../core/validate_cv.js:1).
+- [x] Expose profile editing and validation workflows through CLI helpers ([`scripts/edit_cv.js`](../scripts/edit_cv.js:1)) with end-to-end integration tests ([`scripts/edit_cv.test.js`](../scripts/edit_cv.test.js:1)) and document CLI usage in [`docs/cli_workflow.md`](./cli_workflow.md:1).
 
 ## Phase 4: Assembly Pipeline, Presets & Live Preview (v0.9.0)
 
@@ -51,11 +51,12 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Migrate to Vite to prevent esbuild and importmap failures in Web UI.
 - [x] Redesign the buttons, add live previews of tags and IDs.
 - [x] Fix Web UI issues (editable links, preview iframe warnings, redundant filters, and initial profile loading, address display).
-- [x] Run regression and smoke checks, ship `v1.0.0` as a local-first release with multiple localized templates, editing, and export without mandatory cloud dependencies.
+- [x] Omit empty sections, skill groups, and fields.
+- [x] Run regression and smoke checks, update documentation and ship `v1.0.0` as a local-first release.
 
 ## Phase 6: Desktop Shell — Electron (Post-v1.0.0)
 
-- [x] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
+- [ ] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
 - [ ] Verify the Electron desktop build end-to-end and document desktop usage.
 
 ## Phase 7: Mobile Shell — Android / Capacitor (Post-v1.0.0)

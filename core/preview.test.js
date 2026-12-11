@@ -55,4 +55,6 @@ test('listSupportedTemplates returns expected template names', () => {
   assert.ok(templates.includes('swiss_grid_de'));
   assert.ok(templates.includes('clean_editorial_en'));
   assert.ok(templates.includes('clean_editorial_de'));
+  assert.ok(templates.includes('tty_term_en'));
+  assert.ok(templates.includes('tty_term_de'));
 });

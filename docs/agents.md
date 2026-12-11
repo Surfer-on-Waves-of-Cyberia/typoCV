@@ -5,7 +5,7 @@
 - Prefer vanilla HTML/CSS/JS for the shared UI and templates; do NOT introduce heavy frontend frameworks (such as React) or unnecessary npm dependencies without explicit approval.
 
 ## Workflow & Scope
-- Inspect existing files in `core/`, `docs/`, `templates/`, `scripts/`, and `apps/` before editing.
+- Inspect existing files in `core/`, `docs/`, `templates/`, `scripts/`, and `ui/` before editing.
 - Keep each change focused on the single roadmap step requested; do not refactor unrelated files or expand scope into future steps.
 - If a change alters data contracts or schema behavior, present a brief plan and wait for confirmation before broad edits.
 

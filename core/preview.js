@@ -81,6 +81,8 @@ export function listSupportedTemplates() {
     'studio_patch_en',
     'studio_patch_de',
     'swiss_grid_en',
-    'swiss_grid_de'
+    'swiss_grid_de',
+    'tty_term_en',
+    'tty_term_de'
   ];
 }

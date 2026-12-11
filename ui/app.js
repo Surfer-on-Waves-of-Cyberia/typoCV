@@ -386,7 +386,7 @@ function setupEventListeners() {
   const exportPdfBtn = document.getElementById("exportPdfBtn");
   if (exportPdfBtn) {
     exportPdfBtn.addEventListener("click", () => {
-      alert(`PDF rendering via weasyprint will be wired in the Electron layer (or run via the CLI/render bridge with --pdf):\n\nnode scripts/render_bridge.js --template ${appState.settings.templateName} --locale ${appState.settings.locale} --pdf`);
+      alert(`PDF rendering via weasyprint is available via the CLI/render bridge with --pdf:\n\nnode scripts/render_bridge.js --template ${appState.settings.templateName} --locale ${appState.settings.locale} --pdf`);
     });
   }
 }
@@ -904,7 +904,7 @@ async function renderPreview() {
     if (iframe) {
       // Use srcdoc instead of document.write(): writing into a bare iframe
       // inherits the parent page's local-file origin (e.g. when opened from
-      // disk / Electron) and triggers a security error. srcdoc renders the
+      // disk) and triggers a security error. srcdoc renders the
       // template as an inline document with no local-file navigation.
       iframe.srcdoc = previewResult.html;
     }
