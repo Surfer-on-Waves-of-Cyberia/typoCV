@@ -43,22 +43,28 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Add live template preview across localized (`_de` / `_en`) layouts in `templates/` with template and locale switching.
 - [x] Connect local HTML and PDF export directly from the preview/assembly workflow, surfacing pre-export warnings and explicit errors with integration/smoke tests.
 
-## Phase 5: Shared Visual UI, Multi-Platform Shells & Release (v1.0.0)
+## Phase 5: Shared Visual UI (v1.0.0)
 
 - [x] Design the state/action contract and layout structure for the shared web UI (vanilla HTML/CSS/JS) over `core/` (`editor`, `assembly`, `preview`, `export`).
 - [x] Implement the profile editor and assembly/preset/tag controls in the shared web UI.
 - [x] Implement live template/locale preview and HTML/PDF export actions (including quality warnings and error states) in the shared web UI.
 - [x] Migrate to Vite to prevent esbuild and importmap failures in Web UI.
 - [x] Redesign the buttons, add live previews of tags and IDs.
-- [ ] Complete collection editing and item actions in the shared Web UI.
-- [x] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
-- [ ] Verify the Electron desktop build end-to-end and document desktop usage.
-- [ ] Wrap the shared UI in a Capacitor shell for Android with local storage access and file open/share integration.
-- [ ] Adapt the mobile UI for phone screens (touch targets, spacing, typography, export/share flow) and test on Android.
-- [ ] Run full regression and smoke checks across `core/`, CLI, templates, PC, and Android for `v1.0.0`.
+- [x] Fix Web UI issues (editable links, preview iframe warnings, redundant filters, and initial profile loading).
+- [ ] Run regression and smoke checks across `core/`, CLI, templates, and Web UI for `v1.0.0`.
 - [ ] Ship `v1.0.0` as a local-first release with multiple localized templates, editing, and export without mandatory cloud dependencies.
 
-## Future / Deferred Ideas (Post-v1.0.0)
+## Phase 6: Desktop Shell — Electron (Post-v1.0.0)
+
+- [x] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
+- [ ] Verify the Electron desktop build end-to-end and document desktop usage.
+
+## Phase 7: Mobile Shell — Android / Capacitor (Post-v1.0.0)
+
+- [ ] Wrap the shared UI in a Capacitor shell for Android with local storage access and file open/share integration.
+- [ ] Adapt the mobile UI for phone screens (touch targets, spacing, typography, export/share flow) and test on Android.
+
+## Future / Deferred Ideas
 
 - [ ] Decouple skill categories and template slots from a single IT/media profile by introducing dynamic/generic skill-group rendering and domain-specific presets/templates across different professions.
 - [ ] Theme / styling editor (customizable tokens/variables across templates without bloating v0.9.0).

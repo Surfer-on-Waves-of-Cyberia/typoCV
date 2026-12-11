@@ -47,17 +47,20 @@ async function loadTemplateHtml(templateName, locale) {
 
 async function initApp() {
   setupEventListeners();
-  
-  const profileUrl = "/user/master_cv_en.json";
+
+  const profileUrl = "/user/cv.json";
   try {
     const res = await fetch(profileUrl);
     if (!res.ok) {
       throw new Error(`HTTP error! status: ${res.status}`);
     }
     appState.profile = await res.json();
+    if (appState.profile.locale) {
+      appState.settings.locale = appState.profile.locale;
+    }
   } catch (err) {
-    console.error(`Failed to load profile from ${profileUrl}:`, err);
-    alert(`Failed to load profile from ${profileUrl} (HTTP status: ${err.message}). Please ensure master_cv_en.json exists or import a valid profile JSON.`);
+    console.warn(`No profile found at ${profileUrl}, starting with an empty profile:`, err);
+    appState.profile = createEmptyProfile({ locale: appState.settings.locale || "en" });
   }
 
   setupPresetDropdown();
@@ -173,19 +176,25 @@ function setupEventListeners() {
   bindAddBtn("addProjectBtn", "projects", { title: "Project Title", date: "2026", highlights: ["Highlight"] });
   bindAddBtn("addSkillBtn", "skills", { name: "New Skill", group: "General", level: "good" });
 
-  // Filters apply button
-  const applyFiltersBtn = document.getElementById("applyFiltersBtn");
-  if (applyFiltersBtn) {
-    applyFiltersBtn.addEventListener("click", () => {
-      const tagsStr = document.getElementById("filterTagsInput")?.value || "";
-      const includeStr = document.getElementById("filterIncludeInput")?.value || "";
-      const excludeStr = document.getElementById("filterExcludeInput")?.value || "";
-
-      appState.settings.tags = tagsStr.split(",").map(t => t.trim()).filter(Boolean);
-      appState.settings.include = includeStr.split(",").map(id => id.trim()).filter(Boolean);
-      appState.settings.exclude = excludeStr.split(",").map(id => id.trim()).filter(Boolean);
-
-      renderPreview();
+  // Add Link button (basics.links: [{ label, url }])
+  const addLinkBtn = document.getElementById("addLinkBtn");
+  if (addLinkBtn) {
+    addLinkBtn.addEventListener("click", () => {
+      const currentLinks = Array.isArray(appState.profile.basics?.links)
+        ? appState.profile.basics.links.map(link => ({ label: link.label, url: link.url }))
+        : [];
+      currentLinks.push({ label: "New Link", url: "https://example.com" });
+      try {
+        setBasicsLinks(currentLinks);
+        renderLinksEditor();
+        renderPreview();
+        const urlInputs = document.querySelectorAll("[data-link-url]");
+        const lastUrlInput = urlInputs[urlInputs.length - 1];
+        if (lastUrlInput) {
+          lastUrlInput.focus();
+          lastUrlInput.select();
+        }
+      } catch (err) { alert(err.message); }
     });
   }
 
@@ -277,7 +286,7 @@ function setupEventListeners() {
     resetStorageBtn.addEventListener("click", async () => {
       if (confirm("Are you sure you want to reset the working profile to default?")) {
         try {
-          const profileUrl = "/user/master_cv_en.json";
+          const profileUrl = "/user/cv.json";
           const res = await fetch(profileUrl);
           if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
           appState.profile = await res.json();
@@ -290,8 +299,12 @@ function setupEventListeners() {
           alert("Profile reset successfully.");
         } catch (err) {
           appState.profile = createEmptyProfile({ locale: "en" });
+          appState.settings.tags = [];
+          appState.settings.include = [];
+          appState.settings.exclude = [];
+          setupPresetDropdown();
           renderAll();
-          alert("Profile reset to empty template (could not load master_cv_en.json).");
+          alert("Profile reset to empty template (could not load cv.json).");
         }
       }
     });
@@ -341,39 +354,11 @@ function setupEventListeners() {
     });
   }
 
-  // Wire exportPdfBtn using project export/print capability
+  // Wire exportPdfBtn with concise notice explaining weasyprint / render bridge
   const exportPdfBtn = document.getElementById("exportPdfBtn");
   if (exportPdfBtn) {
-    exportPdfBtn.addEventListener("click", async () => {
-      try {
-        const templateHtml = await loadTemplateHtml(appState.settings.templateName, appState.settings.locale);
-        const res = exportCv(appState.profile, {
-          templateName: appState.settings.templateName,
-          locale: appState.settings.locale,
-          templateHtml,
-          tags: appState.settings.tags,
-          include: appState.settings.include,
-          exclude: appState.settings.exclude,
-          pdf: true
-        });
-
-        const iframe = document.getElementById("previewIframe");
-        if (iframe && iframe.contentWindow) {
-          iframe.contentWindow.focus();
-          iframe.contentWindow.print();
-        } else {
-          const blob = new Blob([res.html], { type: "text/html;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const win = window.open(url, "_blank");
-          if (win) {
-            win.onload = () => { win.print(); };
-          } else {
-            alert("Please allow popups to print/export PDF.");
-          }
-        }
-      } catch (err) {
-        alert(`Export PDF failed: ${err.message}`);
-      }
+    exportPdfBtn.addEventListener("click", () => {
+      alert(`PDF rendering via weasyprint will be wired in the Electron layer (or run via the CLI/render bridge with --pdf):\n\nnode scripts/render_bridge.js --template ${appState.settings.templateName} --locale ${appState.settings.locale} --pdf`);
     });
   }
 }
@@ -392,10 +377,7 @@ function renderAll() {
   setVal("basicsPhone", appState.profile.basics?.phone);
   setVal("localeSelect", appState.profile.locale || "en");
 
-  setVal("filterTagsInput", appState.settings.tags.join(", "));
-  setVal("filterIncludeInput", appState.settings.include.join(", "));
-  setVal("filterExcludeInput", appState.settings.exclude.join(", "));
-
+  renderLinksEditor();
   renderEditorLists();
   renderFiltersLiveOverview();
   renderPreview();
@@ -439,8 +421,6 @@ function renderFiltersLiveOverview() {
           } else {
             appState.settings.tags = [...appState.settings.tags, tag];
           }
-          const filterTagsInput = document.getElementById("filterTagsInput");
-          if (filterTagsInput) filterTagsInput.value = appState.settings.tags.join(", ");
           renderFiltersLiveOverview();
           renderPreview();
         });
@@ -488,10 +468,6 @@ function renderFiltersLiveOverview() {
               // Remove from exclude if present
               appState.settings.exclude = appState.settings.exclude.filter(id => id !== item.id);
             }
-            const incInput = document.getElementById("filterIncludeInput");
-            const excInput = document.getElementById("filterExcludeInput");
-            if (incInput) incInput.value = appState.settings.include.join(", ");
-            if (excInput) excInput.value = appState.settings.exclude.join(", ");
             renderFiltersLiveOverview();
             renderPreview();
           });
@@ -508,10 +484,6 @@ function renderFiltersLiveOverview() {
               // Remove from include if present
               appState.settings.include = appState.settings.include.filter(id => id !== item.id);
             }
-            const incInput = document.getElementById("filterIncludeInput");
-            const excInput = document.getElementById("filterExcludeInput");
-            if (incInput) incInput.value = appState.settings.include.join(", ");
-            if (excInput) excInput.value = appState.settings.exclude.join(", ");
             renderFiltersLiveOverview();
             renderPreview();
           });
@@ -529,6 +501,129 @@ function renderFiltersLiveOverview() {
       itemsListEl.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">No items with IDs found in profile sections.</span>`;
     }
   }
+}
+
+function setBasicsLinks(links) {
+  const cleaned = (Array.isArray(links) ? links : []).map(link => ({
+    label: String(link.label || "").trim(),
+    url: String(link.url || "").trim()
+  }));
+  if (cleaned.length === 0) {
+    // Schema requires minItems: 1 when `links` is present, so omit the key entirely.
+    const basics = { ...(appState.profile.basics || {}) };
+    delete basics.links;
+    appState.profile = { ...appState.profile, basics };
+    return;
+  }
+  appState.profile = updateBasics(appState.profile, { links: cleaned });
+}
+
+function renderLinksEditor() {
+  const container = document.getElementById("linksEditorContainer");
+  if (!container || !appState.profile) return;
+  container.innerHTML = "";
+
+  const links = Array.isArray(appState.profile.basics?.links) ? appState.profile.basics.links : [];
+  if (links.length === 0) {
+    const empty = document.createElement("p");
+    empty.style.cssText = "font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;";
+    empty.textContent = "No links yet. Use \u201C+ Add Link\u201D to add one (e.g. GitHub, LinkedIn, Video).";
+    container.appendChild(empty);
+    return;
+  }
+
+  links.forEach((link, index) => {
+    const card = document.createElement("div");
+    card.className = "item-card";
+
+    const header = document.createElement("div");
+    header.className = "item-header";
+
+    const title = document.createElement("div");
+    title.className = "item-title";
+    title.textContent = `Link ${index + 1}: ${link.label || link.url || ""}`;
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "danger";
+    delBtn.textContent = "Del";
+    delBtn.title = "Delete link";
+    delBtn.addEventListener("click", () => {
+      const currentLinks = (appState.profile.basics?.links || []).map(l => ({ label: l.label, url: l.url }));
+      currentLinks.splice(index, 1);
+      try {
+        setBasicsLinks(currentLinks);
+        renderLinksEditor();
+        renderPreview();
+      } catch (err) { alert(err.message); }
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    actions.appendChild(delBtn);
+    header.appendChild(title);
+    header.appendChild(actions);
+    card.appendChild(header);
+
+    const row = document.createElement("div");
+    row.className = "form-row";
+
+    const labelGroup = document.createElement("div");
+    labelGroup.className = "form-group";
+    const labelLabel = document.createElement("label");
+    labelLabel.textContent = "Label";
+    const labelInput = document.createElement("input");
+    labelInput.type = "text";
+    labelInput.value = link.label || "";
+    labelInput.placeholder = "e.g. GitHub";
+    labelInput.setAttribute("list", "linkLabelSuggestions");
+    labelInput.setAttribute("data-link-label", String(index));
+    labelGroup.appendChild(labelLabel);
+    labelGroup.appendChild(labelInput);
+
+    const urlGroup = document.createElement("div");
+    urlGroup.className = "form-group";
+    const urlLabel = document.createElement("label");
+    urlLabel.textContent = "URL";
+    const urlInput = document.createElement("input");
+    urlInput.type = "text";
+    urlInput.value = link.url || "";
+    urlInput.placeholder = "https://…";
+    urlInput.setAttribute("data-link-url", String(index));
+    urlGroup.appendChild(urlLabel);
+    urlGroup.appendChild(urlInput);
+
+    row.appendChild(labelGroup);
+    row.appendChild(urlGroup);
+    card.appendChild(row);
+
+    const commitLink = (revertOnError) => {
+      const currentLinks = (appState.profile.basics?.links || []).map(l => ({ label: l.label, url: l.url }));
+      if (!currentLinks[index]) return;
+      currentLinks[index] = { label: labelInput.value.trim(), url: urlInput.value.trim() };
+      if (!currentLinks[index].label || !currentLinks[index].url) {
+        if (revertOnError) renderLinksEditor();
+        return;
+      }
+      try {
+        setBasicsLinks(currentLinks);
+        title.textContent = `Link ${index + 1}: ${currentLinks[index].label}`;
+        renderPreview();
+      } catch (err) {
+        console.error(err);
+        if (revertOnError) {
+          alert(`Link label and URL are required: ${err.message}`);
+          renderLinksEditor();
+        }
+      }
+    };
+
+    labelInput.addEventListener("input", () => commitLink(false));
+    urlInput.addEventListener("input", () => commitLink(false));
+    labelInput.addEventListener("change", () => commitLink(true));
+    urlInput.addEventListener("change", () => commitLink(true));
+
+    container.appendChild(card);
+  });
 }
 
 function renderEditorLists() {
@@ -751,19 +846,11 @@ async function renderPreview() {
 
     const iframe = document.getElementById("previewIframe");
     if (iframe) {
-      if (!iframe.contentWindow) {
-        console.warn("previewIframe contentWindow is null, skipping render update");
-        return;
-      }
-      const doc = iframe.contentDocument || iframe.contentWindow.document;
-      doc.open();
-      doc.write(previewResult.html);
-      doc.close();
-
-      // Defensive check against recursive app embedding
-      if (doc.querySelector && (doc.querySelector("#editorTabs") || doc.title.includes("Full CV Editor"))) {
-        console.error("CRITICAL: Accidental application HTML detected inside preview iframe!");
-      }
+      // Use srcdoc instead of document.write(): writing into a bare iframe
+      // inherits the parent page's local-file origin (e.g. when opened from
+      // disk / Electron) and triggers a security error. srcdoc renders the
+      // template as an inline document with no local-file navigation.
+      iframe.srcdoc = previewResult.html;
     }
 
     const badgeContainer = document.getElementById("qualityBadgeContainer");
