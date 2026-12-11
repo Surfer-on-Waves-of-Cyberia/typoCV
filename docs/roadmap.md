@@ -48,6 +48,8 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 - [x] Design the state/action contract and layout structure for the shared web UI (vanilla HTML/CSS/JS) over `core/` (`editor`, `assembly`, `preview`, `export`).
 - [x] Implement the profile editor and assembly/preset/tag controls in the shared web UI.
 - [x] Implement live template/locale preview and HTML/PDF export actions (including quality warnings and error states) in the shared web UI.
+- [x] Migrate to Vite to prevent esbuild and importmap failures in Web UI.
+- [ ] Complete collection editing and item actions in the shared Web UI.
 - [x] Wrap the shared UI in an Electron shell for PC with local `user/` profile read/write and local PDF export.
 - [ ] Verify the Electron desktop build end-to-end and document desktop usage.
 - [ ] Wrap the shared UI in a Capacitor shell for Android with local storage access and file open/share integration.

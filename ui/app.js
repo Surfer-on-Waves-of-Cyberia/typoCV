@@ -29,16 +29,17 @@ async function loadTemplateHtml(templateName, locale) {
     return templateHtmlCache[name];
   }
 
+  const templatePath = `/templates/${name}.html`;
   try {
-    const response = await fetch(`../templates/${name}.html`);
+    const response = await fetch(templatePath);
     if (!response.ok) {
-      throw new Error(`Failed to fetch template ${name}`);
+      throw new Error(`Failed to fetch template ${name} from ${templatePath} (HTTP status: ${response.status})`);
     }
     const html = await response.text();
     templateHtmlCache[name] = html;
     return html;
   } catch (err) {
-    console.warn(`Could not load template file for ${name}, using fallback template:`, err);
+    console.warn(`Could not load template file for ${name} from ${templatePath}, using fallback template:`, err);
     return fallbackTemplateHtml;
   }
 }
@@ -46,13 +47,16 @@ async function loadTemplateHtml(templateName, locale) {
 async function initApp() {
   setupEventListeners();
   
+  const profileUrl = "/user/master_cv_en.json";
   try {
-    const res = await fetch("../user/master_cv_en.json");
-    if (res.ok) {
-      appState.profile = await res.json();
+    const res = await fetch(profileUrl);
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
     }
+    appState.profile = await res.json();
   } catch (err) {
-    console.warn("Failed to load master_cv_en.json, using created empty profile:", err);
+    console.error(`Failed to load profile from ${profileUrl}:`, err);
+    alert(`Failed to load profile from ${profileUrl} (HTTP status: ${err.message}). Please ensure master_cv_en.json exists or import a valid profile JSON.`);
   }
 
   setupPresetDropdown();
@@ -333,10 +337,19 @@ async function renderPreview() {
 
     const iframe = document.getElementById("previewIframe");
     if (iframe) {
+      if (!iframe.contentWindow) {
+        console.warn("previewIframe contentWindow is null, skipping render update");
+        return;
+      }
       const doc = iframe.contentDocument || iframe.contentWindow.document;
       doc.open();
       doc.write(previewResult.html);
       doc.close();
+
+      // Defensive check against recursive app embedding
+      if (doc.querySelector && (doc.querySelector("#editorTabs") || doc.title.includes("Full CV Editor"))) {
+        console.error("CRITICAL: Accidental application HTML detected inside preview iframe!");
+      }
     }
 
     const badgeContainer = document.getElementById("qualityBadgeContainer");
