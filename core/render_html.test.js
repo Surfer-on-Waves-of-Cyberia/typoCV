@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { renderCv, renderTemplate, buildTemplateContext } from './render_html.js';
 import cvExample from '../docs/cv_example.json' with { type: 'json' };
 
@@ -43,4 +44,70 @@ test('renderCv throws error if templateHtml is missing', () => {
   assert.throws(() => {
     renderCv(cvExample, {});
   }, /renderCv requires options.templateHtml/);
+});
+
+test('renderTemplate omits empty sections, contact labels, and stray separators for sparse data', () => {
+  const tpl = readFileSync(new URL('../templates/swiss_grid_en.html', import.meta.url), 'utf8');
+  const sparse = {
+    schemaVersion: 1, locale: 'en',
+    basics: { fullName: 'Sparse Person' },
+    experience: [], education: [], projects: [], skills: [], languages: [], achievements: []
+  };
+  const html = renderTemplate(tpl, sparse);
+  assert.ok(html.includes('Sparse Person'));
+  assert.ok(!html.includes('Education'));
+  assert.ok(!html.includes('Experience'));
+  assert.ok(!html.includes('Selected Projects'));
+  assert.ok(!html.includes('Skills & Languages'));
+  assert.ok(!html.includes('GitHub:'));
+  assert.ok(!html.includes('Video:'));
+  assert.ok(!html.includes('\u00b7 \u00b7'));
+  assert.ok(!html.includes('<ul>'));
+  assert.ok(!html.includes('Source code and interactive demos'));
+});
+
+test('renderTemplate omits empty skill categories after filtering', () => {
+  const tpl = readFileSync(new URL('../templates/swiss_grid_en.html', import.meta.url), 'utf8');
+  const partial = {
+    ...cvExample,
+    skills: [
+      { id: 's1', visible: true, tags: ['js'], name: 'Python', group: 'Systems' },
+      { id: 's2', visible: false, tags: ['js'], name: 'Figma', group: 'Media' }
+    ],
+    languages: []
+  };
+  const html = renderCv(partial, { templateHtml: tpl });
+  assert.ok(html.includes('Python'));
+  assert.ok(!html.includes('Figma'));
+  assert.ok(!html.includes('Media, Audio & HCI'));
+  assert.ok(!html.includes('Docs & Workflows'));
+});
+
+test('renderTemplate omits empty highlights, links, and stray org separators', () => {
+  const tpl = readFileSync(new URL('../templates/swiss_grid_en.html', import.meta.url), 'utf8');
+  const messy = {
+    ...cvExample,
+    experience: [{ id: 'e1', visible: true, role: 'Dev', organization: '', date: '2024', highlights: ['', '  '] }],
+    education: [{ id: 'ed1', visible: true, degree: 'BSc', institution: '', date: '2020' }],
+    projects: [{ id: 'p1', visible: true, title: 'Proj', date: '2024', links: [{ label: '', url: '' }], highlights: [] }]
+  };
+  const html = renderTemplate(tpl, messy);
+  assert.ok(!html.includes('<ul>'));
+  assert.ok(!html.includes('<span class="org">,'));
+  assert.ok(!html.includes('href=""'));
+});
+
+test('renderTemplate cleans orphan headers and separators in legacy templates without conditionals', () => {
+  const sparse = {
+    schemaVersion: 1, locale: 'en',
+    basics: { fullName: 'Legacy Person', email: 'a@b.c' },
+    experience: [], education: [], projects: [], skills: [], languages: [], achievements: []
+  };
+  const html = renderTemplate(sampleTemplate, sparse);
+  assert.ok(html.includes('a@b.c'));
+  assert.ok(!html.includes('Education'));
+  assert.ok(!html.includes('Experience'));
+  assert.ok(!html.includes('Projects'));
+  assert.ok(!html.includes('GitHub:'));
+  assert.ok(!html.includes('\u00b7 \u00b7'));
 });

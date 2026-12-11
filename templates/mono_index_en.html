@@ -93,29 +93,28 @@
 <body>
   <header>
     <h1>{{NAME}}</h1>
-    <div class="role">{{TARGET_ROLE}}</div>
+    {{#if TARGET_ROLE}}<div class="role">{{TARGET_ROLE}}</div>{{/if}}
     <div class="mono">
-      {{ADDRESS}} | {{PHONE}} | {{EMAIL}}<br>
-      GH: {{GITHUB}} | VID: {{VIDEO}}
+      {{#if ADDRESS}}{{ADDRESS}}{{/if}}{{#if PHONE}} | {{PHONE}}{{/if}}{{#if EMAIL}} | {{EMAIL}}{{/if}}{{#if GITHUB}}<br>GH: {{GITHUB}}{{/if}}{{#if VIDEO}} | VID: {{VIDEO}}{{/if}}
     </div>
   </header>
 
-  <h2>01 // Education</h2>
-  {{EDUCATION_DIVS_HTML}}
+  {{#if EDUCATION_DIVS_HTML}}<h2>01 // Education</h2>
+  {{EDUCATION_DIVS_HTML}}{{/if}}
 
-  <h2>02 // Experience</h2>
-  {{EXPERIENCE_DIVS_HTML}}
+  {{#if EXPERIENCE_DIVS_HTML}}<h2>02 // Experience</h2>
+  {{EXPERIENCE_DIVS_HTML}}{{/if}}
 
-  <h2>03 // Selected Projects</h2>
+  {{#if PROJECTS_DIVS_HTML}}<h2>03 // Selected Projects</h2>
   {{PROJECTS_DIVS_HTML}}
-  <div class="note">{{PROJECTS_NOTE}}</div>
+  {{#if PROJECTS_NOTE}}<div class="note">{{PROJECTS_NOTE}}</div>{{/if}}{{/if}}
 
-  <h2>04 // Skills & Languages</h2>
+  {{#if HAS_SKILLS}}<h2>04 // Skills & Languages</h2>{{/if}}
   <div class="skills">
-    <p><strong>Media, Audio & Interaction:</strong> {{SKILLS_MEDIA}}</p>
-    <p><strong>Web, Programming & Systems:</strong> {{SKILLS_TECH}}</p>
-    <p><strong>Documentation & Structure:</strong> {{SKILLS_DOCS}}</p>
-    <p><strong>Languages:</strong> {{SKILLS_LANG}}</p>
+    {{#if SKILLS_MEDIA}}<p><strong>Media, Audio & Interaction:</strong> {{SKILLS_MEDIA}}</p>{{/if}}
+    {{#if SKILLS_TECH}}<p><strong>Web, Programming & Systems:</strong> {{SKILLS_TECH}}</p>{{/if}}
+    {{#if SKILLS_DOCS}}<p><strong>Documentation & Structure:</strong> {{SKILLS_DOCS}}</p>{{/if}}
+    {{#if SKILLS_LANG}}<p><strong>Languages:</strong> {{SKILLS_LANG}}</p>{{/if}}
   </div>
 </body>
 </html>

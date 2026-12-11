@@ -94,29 +94,28 @@
 <body>
   <header>
     <h1>{{NAME}}</h1>
-    <div class="role">{{TARGET_ROLE}}</div>
+    {{#if TARGET_ROLE}}<div class="role">{{TARGET_ROLE}}</div>{{/if}}
     <div class="contact">
-      {{ADDRESS}} · {{PHONE}} · {{EMAIL}}<br>
-      GitHub: {{GITHUB}} · Video: {{VIDEO}}
+      {{#if ADDRESS}}{{ADDRESS}}{{/if}}{{#if PHONE}} · {{PHONE}}{{/if}}{{#if EMAIL}} · {{EMAIL}}{{/if}}{{#if GITHUB}}<br>GitHub: {{GITHUB}}{{/if}}{{#if VIDEO}} · Video: {{VIDEO}}{{/if}}
     </div>
   </header>
 
-  <h2>Education</h2>
-  {{EDUCATION_HTML}}
+  {{#if EDUCATION_HTML}}<h2>Education</h2>
+  {{EDUCATION_HTML}}{{/if}}
 
-  <h2>Experience</h2>
-  {{EXPERIENCE_HTML}}
+  {{#if EXPERIENCE_HTML}}<h2>Experience</h2>
+  {{EXPERIENCE_HTML}}{{/if}}
 
-  <h2>Selected Projects</h2>
+  {{#if PROJECTS_HTML}}<h2>Selected Projects</h2>
   {{PROJECTS_HTML}}
-  <div class="note">{{PROJECTS_NOTE}}</div>
+  {{#if PROJECTS_NOTE}}<div class="note">{{PROJECTS_NOTE}}</div>{{/if}}{{/if}}
 
-  <h2>Skills & Languages</h2>
+  {{#if HAS_SKILLS}}<h2>Skills & Languages</h2>{{/if}}
   <table class="skill-tbl">
-    <tr><td class="skill-key">Media, Audio & HCI</td><td>{{SKILLS_MEDIA}}</td></tr>
-    <tr><td class="skill-key">Systems, Code & Tools</td><td>{{SKILLS_TECH}}</td></tr>
-    <tr><td class="skill-key">Docs & Workflows</td><td>{{SKILLS_DOCS}}</td></tr>
-    <tr><td class="skill-key">Languages</td><td>{{SKILLS_LANG}}</td></tr>
+    {{#if SKILLS_MEDIA}}<tr><td class="skill-key">Media, Audio & HCI</td><td>{{SKILLS_MEDIA}}</td></tr>{{/if}}
+    {{#if SKILLS_TECH}}<tr><td class="skill-key">Systems, Code & Tools</td><td>{{SKILLS_TECH}}</td></tr>{{/if}}
+    {{#if SKILLS_DOCS}}<tr><td class="skill-key">Docs & Workflows</td><td>{{SKILLS_DOCS}}</td></tr>{{/if}}
+    {{#if SKILLS_LANG}}<tr><td class="skill-key">Languages</td><td>{{SKILLS_LANG}}</td></tr>{{/if}}
   </table>
 </body>
 </html>

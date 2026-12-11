@@ -116,3 +116,47 @@ test('assembleWithPreset handles valid presets, missing presets, validation, and
   assert.strictEqual(assembledDevDe.meta.fallbackUsed, true);
   assert.strictEqual(assembledDevDe.education.length, 0); // excluded
 });
+
+test('assembleCv omits empty fields, links, highlights, and nameless skills without mutating input', () => {
+  const fixture = {
+    schemaVersion: 1,
+    locale: 'en',
+    basics: {
+      fullName: '  Trim Person  ',
+      email: '   ',
+      phone: '',
+      links: [
+        { label: '', url: '' },
+        { label: 'GitHub', url: 'https://github.com/trim' }
+      ]
+    },
+    experience: [
+      { id: 'exp-1', visible: true, role: 'Dev', organization: 'Org', date: '2024', highlights: ['', '  ', 'Did work'], links: [{ label: '', url: '' }] }
+    ],
+    education: [],
+    projects: [],
+    skills: [
+      { id: 'sk-1', visible: true, name: '   ', group: 'Media' },
+      { id: 'sk-2', visible: true, name: 'Python', group: 'Systems' }
+    ],
+    languages: [
+      { id: 'la-1', visible: true, name: '', level: 'B2' },
+      { id: 'la-2', visible: true, name: 'English', level: 'B2' }
+    ],
+    achievements: []
+  };
+  const snapshot = JSON.stringify(fixture);
+  const assembled = assembleCv(fixture, { validate: false });
+  assert.strictEqual(JSON.stringify(fixture), snapshot);
+  assert.strictEqual(assembled.basics.fullName, 'Trim Person');
+  assert.strictEqual(assembled.basics.email, undefined);
+  assert.strictEqual(assembled.basics.phone, undefined);
+  assert.deepStrictEqual(assembled.basics.links, [{ label: 'GitHub', url: 'https://github.com/trim' }]);
+  assert.deepStrictEqual(assembled.experience[0].highlights, ['Did work']);
+  assert.strictEqual(assembled.experience[0].links, undefined);
+  assert.deepStrictEqual(assembled.skills.map(s => s.name), ['Python']);
+  assert.deepStrictEqual(assembled.languages.map(s => s.name), ['English']);
+  // Empty sections remain as empty arrays (renderer omits their headers)
+  assert.strictEqual(assembled.education.length, 0);
+  assert.strictEqual(assembled.projects.length, 0);
+});

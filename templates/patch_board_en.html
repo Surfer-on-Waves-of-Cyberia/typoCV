@@ -97,29 +97,28 @@
       <h1>{{NAME}}</h1>
       <span class="pill">Media · Interactive · Comms</span>
     </div>
-    <div class="target">{{TARGET_ROLE}}</div>
+    {{#if TARGET_ROLE}}<div class="target">{{TARGET_ROLE}}</div>{{/if}}
     <div class="contacts">
-      {{ADDRESS}} · {{PHONE}} · {{EMAIL}}<br>
-      GitHub: {{GITHUB}} · Video: {{VIDEO}}
+      {{#if ADDRESS}}{{ADDRESS}}{{/if}}{{#if PHONE}} · {{PHONE}}{{/if}}{{#if EMAIL}} · {{EMAIL}}{{/if}}{{#if GITHUB}}<br>GitHub: {{GITHUB}}{{/if}}{{#if VIDEO}} · Video: {{VIDEO}}{{/if}}
     </div>
   </div>
 
-  <div class="sec-title">Education</div>
-  {{EDUCATION_HTML}}
+  {{#if EDUCATION_HTML}}<div class="sec-title">Education</div>
+  {{EDUCATION_HTML}}{{/if}}
 
-  <div class="sec-title">Experience</div>
-  {{EXPERIENCE_HTML}}
+  {{#if EXPERIENCE_HTML}}<div class="sec-title">Experience</div>
+  {{EXPERIENCE_HTML}}{{/if}}
 
-  <div class="sec-title">Selected Projects</div>
+  {{#if PROJECTS_HTML}}<div class="sec-title">Selected Projects</div>
   {{PROJECTS_HTML}}
-  <div class="note">{{PROJECTS_NOTE}}</div>
+  {{#if PROJECTS_NOTE}}<div class="note">{{PROJECTS_NOTE}}</div>{{/if}}{{/if}}
 
-  <div class="sec-title">Skills & Languages</div>
+  {{#if HAS_SKILLS}}<div class="sec-title">Skills & Languages</div>{{/if}}
   <table class="skill-tbl">
-    <tr><td class="skill-key">Media, Audio & Interaction</td><td>{{SKILLS_MEDIA}}</td></tr>
-    <tr><td class="skill-key">Web, Programming & Systems</td><td>{{SKILLS_TECH}}</td></tr>
-    <tr><td class="skill-key">Documentation & Structure</td><td>{{SKILLS_DOCS}}</td></tr>
-    <tr><td class="skill-key">Languages</td><td>{{SKILLS_LANG}}</td></tr>
+    {{#if SKILLS_MEDIA}}<tr><td class="skill-key">Media, Audio & Interaction</td><td>{{SKILLS_MEDIA}}</td></tr>{{/if}}
+    {{#if SKILLS_TECH}}<tr><td class="skill-key">Web, Programming & Systems</td><td>{{SKILLS_TECH}}</td></tr>{{/if}}
+    {{#if SKILLS_DOCS}}<tr><td class="skill-key">Documentation & Structure</td><td>{{SKILLS_DOCS}}</td></tr>{{/if}}
+    {{#if SKILLS_LANG}}<tr><td class="skill-key">Languages</td><td>{{SKILLS_LANG}}</td></tr>{{/if}}
   </table>
 </body>
 </html>

@@ -102,29 +102,28 @@
 <body>
   <div class="hero">
     <h1>{{NAME}}</h1>
-    <div class="sub">{{TARGET_ROLE}}</div>
+    {{#if TARGET_ROLE}}<div class="sub">{{TARGET_ROLE}}</div>{{/if}}
     <div class="meta-line">
-      {{ADDRESS}} · {{PHONE}} · {{EMAIL}}<br>
-      GitHub: {{GITHUB}} · Video: {{VIDEO}}
+      {{#if ADDRESS}}{{ADDRESS}}{{/if}}{{#if PHONE}} · {{PHONE}}{{/if}}{{#if EMAIL}} · {{EMAIL}}{{/if}}{{#if GITHUB}}<br>GitHub: {{GITHUB}}{{/if}}{{#if VIDEO}} · Video: {{VIDEO}}{{/if}}
     </div>
   </div>
 
-  <h2>Education</h2>
-  {{EDUCATION_HTML}}
+  {{#if EDUCATION_HTML}}<h2>Education</h2>
+  {{EDUCATION_HTML}}{{/if}}
 
-  <h2>Experience</h2>
-  {{EXPERIENCE_HTML}}
+  {{#if EXPERIENCE_HTML}}<h2>Experience</h2>
+  {{EXPERIENCE_HTML}}{{/if}}
 
-  <h2>Selected Projects</h2>
+  {{#if PROJECTS_HTML}}<h2>Selected Projects</h2>
   {{PROJECTS_HTML}}
-  <div class="note">{{PROJECTS_NOTE}}</div>
+  {{#if PROJECTS_NOTE}}<div class="note">{{PROJECTS_NOTE}}</div>{{/if}}{{/if}}
 
-  <h2>Skills & Languages</h2>
+  {{#if HAS_SKILLS}}<h2>Skills & Languages</h2>{{/if}}
   <div class="skills-grid">
-    <p><span class="badge">Media & Interaction</span> {{SKILLS_MEDIA}}</p>
-    <p><span class="badge">Web, Code & Systems</span> {{SKILLS_TECH}}</p>
-    <p><span class="badge">Documentation & Structure</span> {{SKILLS_DOCS}}</p>
-    <p><span class="badge">Languages</span> {{SKILLS_LANG}}</p>
+    {{#if SKILLS_MEDIA}}<p><span class="badge">Media & Interaction</span> {{SKILLS_MEDIA}}</p>{{/if}}
+    {{#if SKILLS_TECH}}<p><span class="badge">Web, Code & Systems</span> {{SKILLS_TECH}}</p>{{/if}}
+    {{#if SKILLS_DOCS}}<p><span class="badge">Documentation & Structure</span> {{SKILLS_DOCS}}</p>{{/if}}
+    {{#if SKILLS_LANG}}<p><span class="badge">Languages</span> {{SKILLS_LANG}}</p>{{/if}}
   </div>
 </body>
 </html>

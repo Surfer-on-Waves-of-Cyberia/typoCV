@@ -90,29 +90,28 @@
   <div class="term-header">
     <div><span class="prompt">vlad@hs-fulda</span>:<span style="color:#fbbf24;">~/cv</span>$ <span class="cmd">cat profile.info</span></div>
     <div class="name">{{NAME}}</div>
-    <div class="role">> {{TARGET_ROLE}}</div>
+    {{#if TARGET_ROLE}}<div class="role">> {{TARGET_ROLE}}</div>{{/if}}
     <div class="meta">
-      {{ADDRESS}} · {{PHONE}} · {{EMAIL}}<br>
-      GitHub: {{GITHUB}} · Video: {{VIDEO}} · {{LICENSE}}
+      {{#if ADDRESS}}{{ADDRESS}}{{/if}}{{#if PHONE}} · {{PHONE}}{{/if}}{{#if EMAIL}} · {{EMAIL}}{{/if}}{{#if GITHUB}}<br>GitHub: {{GITHUB}}{{/if}}{{#if VIDEO}} · Video: {{VIDEO}}{{/if}}{{#if LICENSE}} · {{LICENSE}}{{/if}}
     </div>
   </div>
 
-  <h2># 01_studium_und_ausbildung</h2>
-  {{EDUCATION_HTML}}
+  {{#if EDUCATION_HTML}}<h2># 01_studium_und_ausbildung</h2>
+  {{EDUCATION_HTML}}{{/if}}
 
-  <h2># 02_praxiserfahrung</h2>
-  {{EXPERIENCE_HTML}}
+  {{#if EXPERIENCE_HTML}}<h2># 02_praxiserfahrung</h2>
+  {{EXPERIENCE_HTML}}{{/if}}
 
-  <h2># 03_ausgewaehlte_projekte</h2>
+  {{#if PROJECTS_HTML}}<h2># 03_ausgewaehlte_projekte</h2>
   {{PROJECTS_HTML}}
-  <div class="note">// {{PROJECTS_NOTE}}</div>
+  {{#if PROJECTS_NOTE}}<div class="note">// {{PROJECTS_NOTE}}</div>{{/if}}{{/if}}
 
-  <h2># 04_kenntnisse_und_sprachen</h2>
+  {{#if HAS_SKILLS}}<h2># 04_kenntnisse_und_sprachen</h2>{{/if}}
   <table class="skill-tbl">
-    <tr><td class="skill-key">[medien & interaktion]</td><td>{{SKILLS_MEDIA}}</td></tr>
-    <tr><td class="skill-key">[web, code & systeme]</td><td>{{SKILLS_TECH}}</td></tr>
-    <tr><td class="skill-key">[doku & struktur]</td><td>{{SKILLS_DOCS}}</td></tr>
-    <tr><td class="skill-key">[sprachen]</td><td>{{SKILLS_LANG}}</td></tr>
+    {{#if SKILLS_MEDIA}}<tr><td class="skill-key">[medien & interaktion]</td><td>{{SKILLS_MEDIA}}</td></tr>{{/if}}
+    {{#if SKILLS_TECH}}<tr><td class="skill-key">[web, code & systeme]</td><td>{{SKILLS_TECH}}</td></tr>{{/if}}
+    {{#if SKILLS_DOCS}}<tr><td class="skill-key">[doku & struktur]</td><td>{{SKILLS_DOCS}}</td></tr>{{/if}}
+    {{#if SKILLS_LANG}}<tr><td class="skill-key">[sprachen]</td><td>{{SKILLS_LANG}}</td></tr>{{/if}}
   </table>
 </body>
 </html>

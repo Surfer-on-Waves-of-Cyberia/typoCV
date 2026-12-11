@@ -111,33 +111,29 @@
 <body>
   <div class="top-bar sans">
     <h1>{{NAME}}</h1>
-    <div class="role-tag">{{TARGET_ROLE}}</div>
+    {{#if TARGET_ROLE}}<div class="role-tag">{{TARGET_ROLE}}</div>{{/if}}
   </div>
 
   <div class="contacts sans">
-    <span>{{ADDRESS}}</span>·
-    <span>{{PHONE}}</span>·
-    <span>{{EMAIL}}</span><br>
-    <span>GitHub: {{GITHUB}}</span>·
-    <span>Video: {{VIDEO}}</span>
+    {{#if ADDRESS}}<span>{{ADDRESS}}</span>{{/if}}{{#if PHONE}}· <span>{{PHONE}}</span>{{/if}}{{#if EMAIL}}· <span>{{EMAIL}}</span>{{/if}}{{#if GITHUB}}<br><span>GitHub: {{GITHUB}}</span>{{/if}}{{#if VIDEO}}· <span>Video: {{VIDEO}}</span>{{/if}}
   </div>
 
-  <h2 class="sans">Education</h2>
-  {{EDUCATION_HTML}}
+  {{#if EDUCATION_HTML}}<h2 class="sans">Education</h2>
+  {{EDUCATION_HTML}}{{/if}}
 
-  <h2 class="sans">Experience</h2>
-  {{EXPERIENCE_HTML}}
+  {{#if EXPERIENCE_HTML}}<h2 class="sans">Experience</h2>
+  {{EXPERIENCE_HTML}}{{/if}}
 
-  <h2 class="sans">Selected Projects</h2>
+  {{#if PROJECTS_HTML}}<h2 class="sans">Selected Projects</h2>
   {{PROJECTS_HTML}}
-  <div class="footnote">{{PROJECTS_NOTE}}</div>
+  {{#if PROJECTS_NOTE}}<div class="footnote">{{PROJECTS_NOTE}}</div>{{/if}}{{/if}}
 
-  <h2 class="sans">Skills & Languages</h2>
+  {{#if HAS_SKILLS}}<h2 class="sans">Skills & Languages</h2>{{/if}}
   <div class="sans">
-    <div class="skill-line"><span class="skill-label">Media, Audio & Interaction:</span> {{SKILLS_MEDIA}}</div>
-    <div class="skill-line"><span class="skill-label">Web, Programming & Systems:</span> {{SKILLS_TECH}}</div>
-    <div class="skill-line"><span class="skill-label">Documentation & Structure:</span> {{SKILLS_DOCS}}</div>
-    <div class="skill-line"><span class="skill-label">Languages:</span> {{SKILLS_LANG}}</div>
+    {{#if SKILLS_MEDIA}}<div class="skill-line"><span class="skill-label">Media, Audio & Interaction:</span> {{SKILLS_MEDIA}}</div>{{/if}}
+    {{#if SKILLS_TECH}}<div class="skill-line"><span class="skill-label">Web, Programming & Systems:</span> {{SKILLS_TECH}}</div>{{/if}}
+    {{#if SKILLS_DOCS}}<div class="skill-line"><span class="skill-label">Documentation & Structure:</span> {{SKILLS_DOCS}}</div>{{/if}}
+    {{#if SKILLS_LANG}}<div class="skill-line"><span class="skill-label">Languages:</span> {{SKILLS_LANG}}</div>{{/if}}
   </div>
 </body>
 </html>
