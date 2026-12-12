@@ -255,6 +255,24 @@ function setupEventListeners() {
           exclude: appState.settings.exclude
         });
 
+        if (res.quality && res.quality.warnings && res.quality.warnings.length > 0) {
+          console.warn(`Export quality warnings: ${res.quality.warnings.join("; ")}`);
+        }
+
+        // Desktop (Electron): save via native dialog + IPC write in main.
+        // Cancel is a no-op; failures throw and keep the profile untouched.
+        if (window.electronAPI && typeof electronAPI.exportHtml === "function") {
+          const result = await electronAPI.exportHtml(res.html, res.artifacts.html.filename);
+          if (result && result.cancelled) {
+            return;
+          }
+          if (!result || !result.ok) {
+            throw new Error(((result && result.error) || "HTML export failed in the desktop app.").replace(/^HTML export failed:\s*/, ""));
+          }
+          alert(`HTML exported successfully: ${result.path}`);
+          return;
+        }
+
         const blob = new Blob([res.html], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -436,10 +454,41 @@ function setupEventListeners() {
     });
   }
 
-  // Wire exportPdfBtn with concise notice explaining weasyprint / render bridge
+  // Wire exportPdfBtn: desktop uses IPC printToPDF in main; browser keeps
+  // the concise notice explaining weasyprint / render bridge.
   const exportPdfBtn = document.getElementById("exportPdfBtn");
   if (exportPdfBtn) {
-    exportPdfBtn.addEventListener("click", () => {
+    exportPdfBtn.addEventListener("click", async () => {
+      if (window.electronAPI && typeof electronAPI.exportPdf === "function") {
+        try {
+          const templateHtml = await loadTemplateHtml(appState.settings.templateName, appState.settings.locale);
+          const res = exportCv(appState.profile, {
+            templateName: appState.settings.templateName,
+            locale: appState.settings.locale,
+            templateHtml,
+            tags: appState.settings.tags,
+            include: appState.settings.include,
+            exclude: appState.settings.exclude,
+            pdf: true
+          });
+
+          if (res.quality && res.quality.warnings && res.quality.warnings.length > 0) {
+            console.warn(`Export quality warnings: ${res.quality.warnings.join("; ")}`);
+          }
+
+          const result = await electronAPI.exportPdf(res.html, res.artifacts.pdf.filename);
+          if (result && result.cancelled) {
+            return; // user cancelled, keep current profile/preview untouched
+          }
+          if (!result || !result.ok) {
+            throw new Error((result && result.error) || "PDF export failed in the desktop app.");
+          }
+          alert(`PDF exported successfully: ${result.path}`);
+        } catch (err) {
+          alert(err.message.startsWith("PDF export failed") ? err.message : `PDF export failed: ${err.message}`);
+        }
+        return;
+      }
       alert(`PDF rendering via weasyprint is available via the CLI/render bridge with --pdf:\n\nnode scripts/render_bridge.js --template ${appState.settings.templateName} --locale ${appState.settings.locale} --pdf`);
     });
   }

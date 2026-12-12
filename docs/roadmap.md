@@ -57,8 +57,8 @@ This roadmap outlines the phased development of **typoCV** from the Python proto
 ## Phase 6: Desktop Shell — Electron (`v1.1.0`)
 
 - [x] Scaffold the Electron desktop shell (`apps/electron/`) with secure `main` and `preload` processes (`contextIsolation: true`) to load the built Shared Web UI without altering existing Vite workflows.
-- [x] Implement IPC handlers and a desktop storage adapter in the UI for direct reading, writing, and file selection of JSON profiles in `user/` (or user-chosen directories).
-- [ ] Add native local HTML and PDF export via `weasyprint` (including save-dialog integration and clear error surfacing if `weasyprint` is unavailable).
+- [x] Implement IPC handlers and a desktop storage adapter in the UI for direct reading, writing, and file selection of JSON profiles.
+- [x] Add native local HTML and PDF export via Electron `printToPDF` (with optional `weasyprint` fallback, save-dialog integration, and clear error surfacing if no PDF engine is available).
 - [ ] Verify the Electron desktop build and full workflow end-to-end (edit → local save → preview → PDF export) and document desktop usage in `docs/`.
 
 ## Phase 7: Mobile Shell — Android / Capacitor (`v1.2.0`)
