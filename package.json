@@ -1,6 +1,6 @@
 {
   "name": "typocv",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,13 +8,56 @@
     "dev": "vite",
     "build:ui": "vite build",
     "dev:electron": "env -u ELECTRON_RUN_AS_NODE ELECTRON_DEV_URL=http://localhost:5173/ui/index.html electron --no-sandbox apps/electron/main.js",
-    "start:electron": "env -u ELECTRON_RUN_AS_NODE electron --no-sandbox apps/electron/main.js"
+    "start:electron": "env -u ELECTRON_RUN_AS_NODE electron --no-sandbox apps/electron/main.js",
+    "dist:linux": "npm run build:ui && electron-builder --linux AppImage --publish never",
+    "dist:win": "npm run build:ui && electron-builder --win nsis portable --publish never"
   },
   "dependencies": {
     "ajv": "^8.20.0"
   },
   "devDependencies": {
     "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "vite": "^8.4.2"
+  },
+  "main": "apps/electron/main.js",
+  "description": "typoCV - local-first CV compiler (desktop shell)",
+  "author": "typoCV contributors",
+  "build": {
+    "appId": "com.typocv.app",
+    "productName": "typoCV",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "apps/electron/main.js",
+      "apps/electron/preload.js",
+      "apps/electron/package.json",
+      "dist/**/*",
+      "templates/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office",
+      "description": "typoCV desktop - local-first CV compiler"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }

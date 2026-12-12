@@ -14,7 +14,7 @@ A lightweight, data-sovereign resume and portfolio compiler that separates struc
 
 - **Web UI:** Shared vanilla HTML/CSS/JS editor in [`ui/index.html`](./ui/index.html) and [`ui/app.js`](./ui/app.js), bundled with Vite ([`vite.config.js`](./vite.config.js)). See [`docs/web_ui_architecture.md`](./docs/web_ui_architecture.md) and [`docs/web_ui_contract.md`](./docs/web_ui_contract.md).
 
-- **Desktop & Mobile Shells:** Desktop (Electron) and mobile (Capacitor/Android) shells are planned post-v1.0.0 and are not yet implemented — see [`docs/roadmap.md`](./docs/roadmap.md).
+- **Desktop Shell:** Electron desktop app in [`apps/electron/main.js`](./apps/electron/main.js) with secure preload IPC, native dialogs, and [`printToPDF()`](./apps/electron/main.js:443) PDF export — see [`docs/desktop.md`](./docs/desktop.md). Mobile (Capacitor/Android) is planned post-v1.1.0 — see [`docs/roadmap.md`](./docs/roadmap.md).
 
 - **Templates & Document Export:** Seven HTML/CSS layouts in [`templates/swiss_grid_en.html`](./templates/swiss_grid_en.html), each in German (`_de`) and English (`_en`) variants (14 files total). HTML output is generated locally; PDF output is generated via `weasyprint` through the CLI render bridge.
 
@@ -65,12 +65,39 @@ npm run build:ui
 
 The Web UI loads the profile from `user/cv.json` and the selected template from `templates/` at runtime, so serve the project from its root (as the Vite dev server does) or keep those files alongside the production build. If a template cannot be fetched, the UI falls back to a minimal built-in template. See [`docs/web_ui_architecture.md`](./docs/web_ui_architecture.md) for details.
 
+## Quick Desktop Usage
+
+```bash
+# Install dependencies (once)
+npm install
+
+# Development: Vite on :5173 in one terminal, Electron in another
+npm run dev
+npm run dev:electron
+
+# Built UI via the loopback server
+npm run build:ui
+npm run start:electron
+```
+
+The desktop app loads `user/cv.json` by default, saves/imports profile JSON through native dialogs, and exports HTML/PDF locally (Electron [`printToPDF()`](./apps/electron/main.js:443) primary; `weasyprint` only as an optional PATH fallback). See [`docs/desktop.md`](./docs/desktop.md) for the full workflow, security model, and troubleshooting.
+
+Packaged standalone binaries (no Node.js needed) are built with electron-builder:
+
+```bash
+npm run dist:linux   # Linux AppImage -> release/typoCV-1.1.0.AppImage (chmod +x, then run)
+npm run dist:win     # Windows NSIS installer + portable exe -> release/
+```
+
+Packaged runs store the default profile under Electron's `userData` directory (`<userData>/user/cv.json`, seeded clean on first launch) instead of the project `user/` folder. Binaries are currently unsigned — see [`docs/desktop.md`](./docs/desktop.md) for SmartScreen/AppImage notes.
+
 ## Project Structure
 
 ```text
 typoCV/
 ├── core/            # Platform-agnostic JS core: schema, selection, assembly, preview, quality checks, export, HTML rendering
 ├── ui/              # Shared vanilla HTML/CSS/JS Web UI (Vite entry: ui/index.html)
+├── apps/electron/   # Electron desktop shell (main/preload, loopback server for built UI)
 ├── scripts/         # CLI helpers: init_user.sh, build.sh, test.sh, edit_cv.js, render_bridge.js
 ├── templates/       # Seven HTML/CSS layouts, each in _de and _en variants (14 files)
 ├── user/            # User CV data (local/git-ignored) & outputs
@@ -87,3 +114,4 @@ Named build presets are stored inside the profile JSON (`presets` key in `user/c
 - [x] `v0.8.0` - Core profile data engine & CLI editor
 - [x] `v0.9.0` - Assembly pipeline, presets & live preview
 - [x] `v1.0.0` - Shared visual Web UI, Vite build, regression/smoke-verified local-first release
+- [x] `v1.1.0` - Electron desktop shell (native dialogs, local save, HTML/PDF export) + packaged Linux AppImage / Windows binaries via electron-builder

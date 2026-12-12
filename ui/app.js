@@ -399,8 +399,18 @@ function setupEventListeners() {
         if (result.cancelled) {
           return; // user cancelled, keep current profile untouched
         }
+        if (!result.ok) {
+          alert(`Failed to save profile: ${result.error || "save dialog failed."}`);
+          return;
+        }
         if (result.ok) {
-          // Read back the written file to validate it, then reload profile
+          // Write the current profile to the chosen path via IPC, then
+          // read it back to validate it and reload the profile.
+          const writeResult = await electronAPI.writeProfile(result.path, appState.profile);
+          if (!writeResult.ok) {
+            alert(`Failed to save profile: ${writeResult.error}`);
+            return;
+          }
           const readResult = await electronAPI.readProfile(result.path);
           if (readResult.ok) {
             appState.profile = readResult.data;

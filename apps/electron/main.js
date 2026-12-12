@@ -8,7 +8,54 @@ const { spawnSync } = require('node:child_process');
 const projectRoot = path.join(__dirname, '../..');
 const distRoot = path.join(projectRoot, 'dist');
 const templatesRoot = path.join(projectRoot, 'templates');
-const userRoot = path.join(projectRoot, 'user');
+
+// Phase 6 Step 5: packaged runs (app.isPackaged) bundle dist/ + templates/
+// read-only inside the asar/AppImage, so writable user storage must live
+// under app.getPath('userData')/user. Dev/source runs keep <projectRoot>/user
+// exactly as in Steps 1-4. Recomputed on app ready (userData path is only
+// reliable then); the try/catch guards early module load.
+function resolveUserRoot() {
+  if (app.isPackaged) {
+    try {
+      return path.join(app.getPath('userData'), 'user');
+    } catch {
+      return path.join(projectRoot, 'user');
+    }
+  }
+  return path.join(projectRoot, 'user');
+}
+
+let userRoot = resolveUserRoot();
+let DEFAULT_PROFILE_PATH = path.join(userRoot, 'cv.json');
+
+// First-run seeding for packaged runs only: create a clean empty profile
+// (mirrors createEmptyProfile() in core/editor.js; the CJS main process
+// cannot reliably require the ESM core, and core/ must stay platform-
+// agnostic). Never seeds from, or ships, the developer's user/cv.json.
+function seedDefaultProfileIfNeeded() {
+  if (!app.isPackaged) {
+    return;
+  }
+  try {
+    fs.mkdirSync(userRoot, { recursive: true });
+    if (!fs.existsSync(DEFAULT_PROFILE_PATH)) {
+      const cleanProfile = {
+        schemaVersion: 1,
+        locale: 'en',
+        basics: { fullName: 'Your Name' },
+        experience: [],
+        education: [],
+        projects: [],
+        skills: [],
+        languages: [],
+        achievements: []
+      };
+      fs.writeFileSync(DEFAULT_PROFILE_PATH, JSON.stringify(cleanProfile, null, 2) + '\n', 'utf8');
+    }
+  } catch (err) {
+    console.error(`Failed to seed default profile in ${userRoot}: ${err.message}`);
+  }
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -139,6 +186,10 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  userRoot = resolveUserRoot();
+  DEFAULT_PROFILE_PATH = path.join(userRoot, 'cv.json');
+  seedDefaultProfileIfNeeded();
+
   const devUrl = process.env.ELECTRON_DEV_URL || process.env.VITE_DEV_SERVER_URL;
   const distUiPath = path.join(distRoot, 'ui/index.html');
   const distIndexPath = path.join(distRoot, 'index.html');
@@ -177,7 +228,7 @@ app.on('window-all-closed', () => {
 // { ok: true, ... } or { ok: false, error: string } so the UI can surface a
 // clear message and keep the current profile untouched on failure.
 
-const DEFAULT_PROFILE_PATH = path.join(userRoot, 'cv.json');
+// DEFAULT_PROFILE_PATH is declared with userRoot above (Step 5) and refreshed on app ready.
 
 function validateJsonPath(filePath) {
   if (typeof filePath !== 'string' || filePath.trim() === '') {

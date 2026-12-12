@@ -25,3 +25,4 @@ user/media/*
 user/out/*
 !user/output/.gitkeep
 dist/
+release/
