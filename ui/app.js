@@ -48,19 +48,33 @@ async function loadTemplateHtml(templateName, locale) {
 async function initApp() {
   setupEventListeners();
 
-  const profileUrl = "/user/cv.json";
-  try {
-    const res = await fetch(profileUrl);
-    if (!res.ok) {
-      throw new Error(`HTTP error! status: ${res.status}`);
+  if (window.electronAPI) {
+    const result = await electronAPI.readProfile();
+    if (result.ok) {
+      appState.profile = result.data;
+      if (appState.profile.locale) {
+        appState.settings.locale = appState.profile.locale;
+      }
+    } else {
+      console.warn(`Could not load profile via Electron IPC: ${result.error}`);
+      alert(`Failed to load profile: ${result.error}`);
+      appState.profile = createEmptyProfile({ locale: appState.settings.locale || "en" });
     }
-    appState.profile = await res.json();
-    if (appState.profile.locale) {
-      appState.settings.locale = appState.profile.locale;
+  } else {
+    const profileUrl = "/user/cv.json";
+    try {
+      const res = await fetch(profileUrl);
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      appState.profile = await res.json();
+      if (appState.profile.locale) {
+        appState.settings.locale = appState.profile.locale;
+      }
+    } catch (err) {
+      console.warn(`No profile found at ${profileUrl}, starting with an empty profile:`, err);
+      appState.profile = createEmptyProfile({ locale: appState.settings.locale || "en" });
     }
-  } catch (err) {
-    console.warn(`No profile found at ${profileUrl}, starting with an empty profile:`, err);
-    appState.profile = createEmptyProfile({ locale: appState.settings.locale || "en" });
   }
 
   setupPresetDropdown();
@@ -254,11 +268,27 @@ function setupEventListeners() {
     });
   }
 
-  // Wire importJsonBtn + importJsonFile
+  // Wire importJsonBtn + importJsonFile (Electron IPC + fallback)
   const importJsonBtn = document.getElementById("importJsonBtn");
   const importJsonFile = document.getElementById("importJsonFile");
   if (importJsonBtn && importJsonFile) {
-    importJsonBtn.addEventListener("click", () => {
+    importJsonBtn.addEventListener("click", async () => {
+      if (window.electronAPI) {
+        const result = await electronAPI.openProfileDialog();
+        if (result.ok && !result.cancelled) {
+          const readResult = await electronAPI.readProfile(result.path);
+          if (readResult.ok) {
+            appState.profile = readResult.data;
+            if (readResult.data.locale) appState.settings.locale = readResult.data.locale;
+            setupPresetDropdown();
+            renderAll();
+            alert("CV JSON imported and validated successfully!");
+          } else {
+            alert(`Failed to import profile: ${readResult.error}`);
+          }
+        }
+        return;
+      }
       importJsonFile.click();
     });
     importJsonFile.addEventListener("change", (e) => {
@@ -338,18 +368,42 @@ function setupEventListeners() {
     });
   }
 
-  // Wire saveJsonBtn (File System Access API handle with clean download fallback)
+  // Wire saveJsonBtn (Electron IPC + download fallback)
   let fileHandle = null;
   const saveJsonBtn = document.getElementById("saveJsonBtn");
   if (saveJsonBtn) {
     saveJsonBtn.addEventListener("click", async () => {
       const jsonStr = JSON.stringify(appState.profile, null, 2);
-      try {
-        if (window.showSaveFilePicker) {
-          const opts = {
-            suggestedName: `${(appState.profile.basics?.fullName || "cv").toLowerCase().replace(/\s+/g, "_")}_profile.json`,
-            types: [{ description: "JSON Files", accept: { "application/json": [".json"] } }]
-          };
+      if (window.electronAPI) {
+        const result = await electronAPI.saveProfileDialog(
+          `${(appState.profile.basics?.fullName || "cv").toLowerCase().replace(/\s+/g, "_")}_profile.json`
+        );
+        if (result.cancelled) {
+          return; // user cancelled, keep current profile untouched
+        }
+        if (result.ok) {
+          // Read back the written file to validate it, then reload profile
+          const readResult = await electronAPI.readProfile(result.path);
+          if (readResult.ok) {
+            appState.profile = readResult.data;
+            setupPresetDropdown();
+            renderAll();
+            alert("Profile saved successfully.");
+          } else {
+            console.error("Saved profile could not be read back:", readResult.error);
+            alert(`Profile saved but could not be read back: ${readResult.error}`);
+          }
+        }
+        return;
+      }
+
+      // Fallback: File System Access API
+      if (window.showSaveFilePicker) {
+        const opts = {
+          suggestedName: `${(appState.profile.basics?.fullName || "cv").toLowerCase().replace(/\s+/g, "_")}_profile.json`,
+          types: [{ description: "JSON Files", accept: { "application/json": [".json"] } }]
+        };
+        try {
           if (!fileHandle) {
             fileHandle = await window.showSaveFilePicker(opts);
           }
@@ -358,12 +412,12 @@ function setupEventListeners() {
           await writable.close();
           alert("Profile saved successfully via File System Access API!");
           return;
-        }
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          console.warn("File System Access API write failed, falling back to download:", err);
-        } else {
-          return;
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            console.warn("File System Access API write failed, falling back to download:", err);
+          } else {
+            return;
+          }
         }
       }
 

@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -164,4 +164,116 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
   }
+});
+
+// ---------------------------------------------------------------------------
+// Phase 6 Step 2: IPC handlers for JSON profile storage
+// ---------------------------------------------------------------------------
+// All filesystem access happens in the main process. The renderer only
+// receives a narrow, validated API via preload.js (contextIsolation: true,
+// nodeIntegration: false). Handlers never throw to the renderer; they return
+// { ok: true, ... } or { ok: false, error: string } so the UI can surface a
+// clear message and keep the current profile untouched on failure.
+
+const DEFAULT_PROFILE_PATH = path.join(userRoot, 'cv.json');
+
+function validateJsonPath(filePath) {
+  if (typeof filePath !== 'string' || filePath.trim() === '') {
+    return 'Path must be a non-empty string.';
+  }
+  if (path.extname(filePath).toLowerCase() !== '.json') {
+    return 'Path must end with the .json extension.';
+  }
+  return null;
+}
+
+function resolveProfilePath(filePath) {
+  if (filePath === undefined || filePath === null || filePath === '') {
+    return DEFAULT_PROFILE_PATH;
+  }
+  return filePath;
+}
+
+ipcMain.handle('profile:read', async (_event, filePath) => {
+  const targetPath = resolveProfilePath(filePath);
+  const pathError = validateJsonPath(targetPath);
+  if (pathError) {
+    return { ok: false, error: pathError };
+  }
+
+  let raw;
+  try {
+    raw = await fs.promises.readFile(targetPath, 'utf8');
+  } catch (err) {
+    if (err && err.code === 'ENOENT') {
+      return { ok: false, error: `Profile file not found: ${targetPath}` };
+    }
+    return { ok: false, error: `Failed to read profile file: ${err.message}` };
+  }
+
+  try {
+    const data = JSON.parse(raw);
+    return { ok: true, data, path: targetPath };
+  } catch (err) {
+    return { ok: false, error: `Invalid JSON in profile file ${targetPath}: ${err.message}` };
+  }
+});
+
+ipcMain.handle('profile:write', async (_event, filePath, data) => {
+  const targetPath = resolveProfilePath(filePath);
+  const pathError = validateJsonPath(targetPath);
+  if (pathError) {
+    return { ok: false, error: pathError };
+  }
+
+  let jsonStr;
+  try {
+    jsonStr = JSON.stringify(data, null, 2);
+  } catch (err) {
+    return { ok: false, error: `Failed to serialize profile to JSON: ${err.message}` };
+  }
+  if (typeof jsonStr !== 'string') {
+    return { ok: false, error: 'Failed to serialize profile to JSON: value is not serializable.' };
+  }
+
+  try {
+    await fs.promises.mkdir(path.dirname(targetPath), { recursive: true });
+    await fs.promises.writeFile(targetPath, jsonStr + '\n', 'utf8');
+    return { ok: true, path: targetPath };
+  } catch (err) {
+    return { ok: false, error: `Failed to write profile file: ${err.message}` };
+  }
+});
+
+ipcMain.handle('profile:openDialog', async (event) => {
+  const { dialog } = require('electron');
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const result = await dialog.showOpenDialog(win, {
+    title: 'Open CV Profile',
+    defaultPath: DEFAULT_PROFILE_PATH,
+    filters: [{ name: 'JSON Files', extensions: ['json'] }],
+    properties: ['openFile']
+  });
+  if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
+    return { ok: true, cancelled: true };
+  }
+  return { ok: true, cancelled: false, path: result.filePaths[0] };
+});
+
+ipcMain.handle('profile:saveDialog', async (event, suggestedName) => {
+  const { dialog } = require('electron');
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const defaultName = typeof suggestedName === 'string' && suggestedName.trim() !== ''
+    ? suggestedName
+    : 'cv.json';
+  const defaultPath = path.join(userRoot, defaultName);
+  const result = await dialog.showSaveDialog(win, {
+    title: 'Save CV Profile',
+    defaultPath,
+    filters: [{ name: 'JSON Files', extensions: ['json'] }]
+  });
+  if (result.canceled || !result.filePath) {
+    return { ok: true, cancelled: true };
+  }
+  return { ok: true, cancelled: false, path: result.filePath };
 });
