@@ -2,6 +2,8 @@
 
 This document provides comprehensive technical documentation for the **typoCV** shared web user interface (`ui/`), its integration with platform-agnostic core modules (`core/`), and its Vite bundling and build architecture.
 
+> **Electron note (v1.1.0):** The same UI runs inside the Electron desktop shell ([`apps/electron/main.js`](../apps/electron/main.js)). In Electron, Save/Import/Export use native dialogs via the narrow preload IPC ([`apps/electron/preload.js`](../apps/electron/preload.js:11)) and PDF export uses Electron `printToPDF()` — see [`docs/desktop.md`](./desktop.md). Browser-only behaviors described below (Blob downloads, CLI PDF notice) apply only when `window.electronAPI` is absent. For the whole-system picture, start with [`docs/architecture.md`](./architecture.md).
+
 ---
 
 ## 1. Purpose and Scope
@@ -143,4 +145,30 @@ To run the Web UI locally:
 ## 8. Known Limitations
 - **In-Memory State**: Profile modifications made in the Web UI exist in memory until saved. The browser cannot silently write to `user/cv.json`; saving uses the File System Access API (`showSaveFilePicker`) where available, with a JSON download fallback (Export JSON / Save JSON buttons).
 - **Runtime Fetch Dependency**: Template files (`templates/*.html`) and the profile (`user/cv.json`) are fetched via HTTP from the served project root during development/runtime. The Vite production build does not bundle them, so they must be served alongside `dist/`; if a template fetch fails, the UI falls back to a minimal built-in template.
-- **PDF in Browser**: The Web UI Export PDF button only shows CLI instructions. PDF generation requires `weasyprint` via the CLI render bridge.
+- **PDF in Browser**: In a plain browser, the Export PDF button only shows CLI instructions (`weasyprint` via the CLI render bridge). In the Electron desktop shell, the same button exports a real PDF via `printToPDF()` (primary) with `weasyprint` as an optional PATH fallback — see [`docs/desktop.md`](./desktop.md).
+
+---
+
+## 9. User Actions Mapped to `core/` Calls
+
+| UI Action | Trigger / Event | Underlying Core Function(s) | State Mutation / Handling |
+| :--- | :--- | :--- | :--- |
+| **Initialize Profile** | App load / New file | [`createEmptyProfile({ locale })`](../core/editor.js:11) | Sets `appState.profile`, triggers validation & preview. |
+| **Update Basics** | Input change in Basics form | [`updateBasics(state.profile, updates)`](../core/editor.js:56) | Replaces `state.profile`, re-runs preview. |
+| **Update Field** | Top-level field change | [`updateProfileField(state.profile, path, value)`](../core/editor.js:96) | Replaces `state.profile`, validates, re-renders. |
+| **Add Collection Item** | Click "Add Item" in section | [`addItem(state.profile, section, newItem)`](../core/editor.js:205) | Appends item with unique ID, updates profile. |
+| **Update Collection Item** | Edit item form / toggle include/exclude | [`updateItem(state.profile, section, id, updates)`](../core/editor.js:288) | Updates specific item immutably. |
+| **Remove Item** | Click "Delete" on item | [`removeItem(state.profile, section, id)`](../core/editor.js:247) | Removes item by ID. |
+| **Reorder Item** | Click "Move Up" / "Move Down" | [`reorderItem(state.profile, section, id, newIndex)`](../core/editor.js:342) | Reorders array elements. |
+| **Select Preset** | Choose preset from dropdown | Preset fields copied into `appState.settings` in [`ui/app.js`](../ui/app.js); assembly then runs via [`generatePreview()`](../core/preview.js:27) (which calls [`assembleCv()`](../core/assembly.js:136)) | Applies preset locale, tags, includes, excludes to settings and re-renders. The UI does not call `assembleWithPreset` directly; that helper serves core/CLI consumers. |
+| **Toggle Tag / Override** | Checkbox click in filters | [`assembleCv()`](../core/assembly.js:136) via preview | Re-runs assembly with updated `tags`, `include`, `exclude` (rules: [`docs/architecture.md`](./architecture.md) §3.1). |
+| **Switch Locale / Template** | Select box change | [`generatePreview()`](../core/preview.js:27) | Updates `appState.settings`, regenerates HTML and quality checks. |
+| **Save / Import JSON** | Toolbar buttons | Browser: File System Access API / download fallback. Electron: `electronAPI` profile IPC ([`apps/electron/preload.js`](../apps/electron/preload.js:11)) | Validated profile written/read; cancel is a silent no-op in Electron. |
+| **Trigger Export HTML** | Click "Export HTML" | [`exportCv()`](../core/export.js:27) | Browser: downloads HTML blob. Electron: native save dialog via `export:html` IPC. |
+| **Trigger Export PDF** | Click "Export PDF" | [`exportCv()`](../core/export.js:27) for the HTML string | Browser: shows CLI instructions (`node scripts/render_bridge.js --template <name> --locale <code> --pdf`). Electron: `export:pdf` IPC → `printToPDF()` primary, `weasyprint` fallback (see [`docs/desktop.md`](./desktop.md)). |
+
+## 10. Error & Warning Handling Contract
+
+1. **Schema validation errors** ([`core/editor.js`](../core/editor.js:11) & [`core/validate_cv.js`](../core/validate_cv.js:15)): thrown immediately on invalid edits/loads; surfaced via `alert()` (and `console.error`) with the exact path/message. Invalid edits are rejected by the core helpers, so the previous valid profile state is preserved. There are no sticky inline banners or toasts.
+2. **Pre-export quality warnings** ([`core/quality_checks.js`](../core/quality_checks.js:15)): non-blocking notices (missing optional fields, empty filtered sections, oversized items) shown in the quality banner above the preview. In strict export mode (`options.strict = true` in [`core/export.js`](../core/export.js:27)), quality errors halt export by throwing; the Web UI export actions do not use strict mode.
+3. **Runtime UI exceptions:** caught at the action boundary, logged to the console, and surfaced via `alert()` where the handler provides feedback, without crashing app state. Electron IPC failures follow the same pattern: the main process returns `{ ok: false, error }` and the UI alerts, leaving profile and preview untouched.

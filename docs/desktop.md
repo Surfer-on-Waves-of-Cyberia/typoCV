@@ -105,15 +105,5 @@ Both scripts run [`npm run build:ui`](../package.json:9) first. Artifacts land i
 - **Packaged app exits immediately with `bad option: --no-sandbox`.** `ELECTRON_RUN_AS_NODE` is set in your shell/IDE, so the binary runs as plain Node. Unset it (`env -u ELECTRON_RUN_AS_NODE ./typoCV-1.1.0.AppImage`) and retry.
 - **Wrong-extension errors.** Profile paths must end in `.json`, HTML exports in `.html`, and PDF exports in `.pdf`; the main process rejects other extensions with a clear error and writes nothing.
 
-## Verification status (Phase 6, Step 4)
 
-The full workflow (edit → local save → preview → HTML/PDF export) was verified end-to-end in both modes — `npm run dev:electron` (Vite on `:5173`) and `npm run start:electron` (built UI via the loopback server) — covering: preview without raw `{{...}}`; editing a field, saving to a synthetic temp file via the native save dialog + profile IPC, and re-importing it; HTML export rendering with the edited content; PDF export producing a valid `%PDF-` file whose extracted text contains the edited content; dialog-cancel as a silent no-op; graceful handling of invalid inputs; the PDF-engine-unavailable error path; and unchanged browser/Vite behaviour without Electron. Verification used synthetic temp files only; `user/cv.json` was not modified.
-
-## Verification status (Phase 6, Step 5)
-
-Packaging was verified after the Step 4 regression suite passed again in built mode (48/48, `user/cv.json` md5 unchanged):
-
-- **Linux AppImage built** (`release/typoCV-1.1.0.AppImage`, ~121 MB) via `npm run dist:linux`. The `app.asar` was inspected: it contains only `apps/electron/`, `dist/`, `templates/`, `package.json`, and production `node_modules` — no `user/`, no `cv.json`, and no personal profile data.
-- **Packaged smoke test (temp `HOME`):** both the unpacked binary and the AppImage (`--appimage-extract-and-run`) stayed alive, loaded the built UI via the loopback server, and seeded a clean profile at `<userData>/user/cv.json` (`Your Name`, empty sections) on first run.
-- **Windows:** the portable exe (`release/typoCV 1.1.0.exe`, ~106 MB, PE32) built successfully on Linux and `win-unpacked` packaged with the same clean asar contents. The NSIS installer target could not complete in this Linux environment because `wine` is not installed (`wine process failed ENOENT`); its config is in place and it builds on a Windows host (or Linux with `wine`). No incomplete NSIS stub is shipped.
-- **Signing:** deferred — see the SmartScreen note above.
+> Verification history for Phase 6 Steps 4–5 (end-to-end workflow checks in dev/built modes, packaged-binary smoke tests, asar inspection) is recorded in git history and [`CHANGELOG.md`](../CHANGELOG.md).

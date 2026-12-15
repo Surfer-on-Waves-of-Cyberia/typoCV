@@ -26,3 +26,6 @@ user/out/*
 !user/output/.gitkeep
 dist/
 release/
+
+# Owner-private documents (trajectory, monetization, popularization) — never commit
+private/
