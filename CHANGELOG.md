@@ -2,6 +2,21 @@
 
 Last notable changes to typoCV are documented here.
 
+## typoCV v1.2.0 — UX refinements, auto-persistence, and photo support planning
+
+Detailed changelog of recent updates since v1.1.0 leading up to v1.2.0:
+
+### Downloads
+- Linux: `typoCV-1.2.0.AppImage` — `chmod +x` then run, no install needed
+- Verify with `SHA256SUMS.txt`
+
+### What's new in v1.2.0
+- **UX & Editor improvements:** Relaxed optional field constraints, added friendly error formatting and profile auto-suggestions.
+- **ID Display:** Hidden raw timestamp IDs in live filter overview for cleaner UX.
+- **Auto-persistence:** Defined global autoSaveProfile helper and auto-persist profile on add, edit, and delete mutations.
+- **Education & Rendering:** Harmonized education rendering with experience/projects and fixed address display in templates.
+- **Documentation & Planning:** Added comprehensive planning and architecture for adding candidate photos to the CV (`docs/plans/adding_photo.md`) and restructured documentation tiers.
+
 ## typoCV v1.1.0 — Desktop shell
 
 First packaged desktop release: Electron shell with native dialogs, local JSON save/import, and HTML/PDF export (printToPDF primary, weasyprint as fallback).
