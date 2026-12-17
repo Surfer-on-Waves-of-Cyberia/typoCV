@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "locale": "en",
+  "basics": {
+    "fullName": "Valerie Vance",
+    "currentRole": "Principal Quantum Systems Architect",
+    "email": "valerie.vance@quantum-nexus.io",
+    "phone": "+1 (555) 019-2834",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/valerie-vance"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://linkedin.com/in/valerie-vance-quantum"
+      }
+    ]
+  },
+  "experience": [
+    {
+      "id": "exp-q1",
+      "visible": true,
+      "tags": ["quantum", "leadership", "rust"],
+      "role": "Chief Quantum Architect",
+      "organization": "CERN Quantum Labs",
+      "date": "2023 – Present",
+      "location": "Geneva, Switzerland",
+      "highlights": [
+        "Led architectural design of the 1,028-qubit superconducting processor control plane.",
+        "Engineered ultra-low latency FPGA firmware in Rust, reducing decoherence error rates by 42%."
+      ]
+    },
+    {
+      "id": "exp-q2",
+      "visible": true,
+      "tags": ["distributed", "cpp"],
+      "role": "Principal Distributed Systems Engineer",
+      "organization": "Nexus Neural Dynamics",
+      "date": "2020 – 2023",
+      "location": "Zurich, Switzerland",
+      "highlights": [
+        "Architected distributed telemetry pipeline processing 4.5 TB/s of real-time sensor telemetry."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-q1",
+      "visible": true,
+      "tags": ["academic", "phd"],
+      "degree": "Ph.D. in Quantum Information Science",
+      "institution": "ETH Zurich",
+      "date": "2014 – 2017",
+      "location": "Zurich, Switzerland"
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-q1",
+      "visible": true,
+      "tags": ["quantum", "open-source"],
+      "title": "QMesh: Open Quantum Interconnect Protocol",
+      "date": "2024 – Present",
+      "links": [
+        {
+          "label": "Repository",
+          "url": "https://github.com/valerie-vance/qmesh"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "sk-1",
+      "visible": true,
+      "tags": ["languages"],
+      "name": "Rust / C++20",
+      "group": "Core Languages"
+    },
+    {
+      "id": "sk-2",
+      "visible": true,
+      "tags": ["quantum"],
+      "name": "Superconducting Qubits",
+      "group": "Quantum Engineering"
+    }
+  ],
+  "languages": [
+    {
+      "id": "lang-1",
+      "visible": true,
+      "tags": ["languages"],
+      "name": "English",
+      "level": "Native"
+    },
+    {
+      "id": "lang-2",
+      "visible": true,
+      "tags": ["languages"],
+      "name": "German",
+      "level": "Professional (C1)"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-1",
+      "visible": true,
+      "tags": ["award"],
+      "category": "award",
+      "title": "European Quantum Innovation Prize",
+      "date": "2024",
+      "issuer": "EU Commission"
+    }
+  ],
+  "presets": {
+    "default": {
+      "locale": "en",
+      "tags": [],
+      "include": [],
+      "exclude": []
+    },
+    "quantum_focus": {
+      "locale": "en",
+      "tags": ["quantum", "leadership", "rust"],
+      "include": ["exp-q1", "edu-q1", "proj-q1", "sk-1", "sk-2"],
+      "exclude": []
+    }
+  }
+}

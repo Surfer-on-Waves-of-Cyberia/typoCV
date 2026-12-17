@@ -35,23 +35,22 @@ Every decision below exists to protect one property: **the same core logic must 
 | Decision | What it means in code | Why |
 |---|---|---|
 | **Pure, platform-agnostic core** | [`core/`](../core/) modules never touch the filesystem, `process`, or the DOM; they only transform data in - data out | A bug fix in `core/` fixes every platform at once |
-| **Immutable editing** | Edit helpers return a *new* profile object; inputs are never mutated ([`core/editor.js`](../core/editor.js:11)) | A rejected/invalid edit leaves the last valid profile intact; state changes are traceable |
-| **Validate at the boundary** | Every edit/load is checked against [`cvSchema`](../core/cv_schema.js:1) via [`validateCv()`](../core/validate_cv.js:15) | Bad data fails loudly at the door instead of corrupting renders later |
-| **Data sovereignty (local-first)** | Personal data lives only in [`user/`](../user/) (git-ignored) or the packaged app's `userData` folder; it is never committed or bundled | Privacy is the product's promise; also keeps contributors' test data synthetic |
-| **Thin shells** | Browser UI, CLI, and Electron main process only *transport* (load/save/dialogs/PDF conversion); all decisions live in `core/` | Shells are replaceable (a future Android shell reuses the same UI + core) |
-| **Vanilla UI + Vite only as bundler** | [`ui/index.html`](../ui/index.html) + [`ui/app.js`](../ui/app.js:1), no framework | Simplicity and longevity; Vite exists solely so browser modules can import `ajv` |
-| **Templates are dumb** | [`templates/`](../templates/) files contain layout + `{{...}}` placeholders only — no logic | Designers can restyle without touching code; the renderer owns all behavior |
+| **Immutable editing** | Edit helpers return a *new* profile object; inputs are never mutated | A rejected/invalid edit leaves the last valid profile intact; state changes are traceable |
+| **Validate at the boundary** | Every edit/load is checked against `cvSchema` via `validateCv()` | Bad data fails loudly at the door instead of corrupting renders later |
+| **Data sovereignty (local-first)** | Personal data lives only in `user/` or the packaged app's `userData` folder | Privacy is the product's promise |
+| **Thin shells** | Browser UI, CLI, and Electron main process only *transport* (load/save/dialogs/PDF conversion); all decisions live in `core/` | Shells are replaceable |
+| **Vanilla UI + Vite only as bundler** | `ui/index.html` + `ui/app.js`, no framework | Simplicity and longevity; Vite exists solely so browser modules can import `ajv` |
+| **Templates are dumb** | `templates/` files contain layout + `{{...}}` placeholders only — no logic | Designers can restyle without touching code; the renderer owns all behavior |
 | **Presets live inside the profile** | Named builds are a `presets` key in the JSON, not separate files | One file = whole story; copying the file copies everything |
-| **Narrow Electron bridge** | The renderer may call exactly six `electronAPI` methods ([`apps/electron/preload.js`](../apps/electron/preload.js:11)); `contextIsolation: true`, `nodeIntegration: false` | A web page must never get raw filesystem/OS access — security by minimal surface |
-| **Loopback server for built desktop** | [`startStaticServer()`](../apps/electron/main.js:115) serves [`dist/`](../dist/) + [`templates/`](../templates/) + [`user/`](../user/) on `127.0.0.1` | The UI fetches absolute paths like `/templates/...`, which cannot work from `file://` |
-| **Packaged storage split** | Packaged apps are read-only, so the profile moves to `userData` via [`resolveUserRoot()`](../apps/electron/main.js:17), seeded clean on first run | Installed apps cannot write inside their own bundle; dev runs keep using [`user/cv.json`](../user/cv.json) |
-| **Electron now, Tauri evaluated later** | Desktop ships on Electron (~100 MB binaries, Chromium bundled) | PDF fidelity and consistent rendering everywhere mattered more than size for v1.1.0; see [`docs/plans/tauri_evaluation.md`](./plans/tauri_evaluation.md) |
+| **Narrow Electron bridge** | The renderer may call exactly six `electronAPI` methods (`apps/electron/preload.js`); `contextIsolation: true`, `nodeIntegration: false` | A web page must never get raw filesystem/OS access — security by minimal surface |
+| **Loopback server for built desktop** | `startStaticServer()` serves `dist/` + `templates/` + `user/` on `127.0.0.1` | The UI fetches absolute paths like `/templates/...` |
+| **Packaged storage split** | Packaged apps are read-only, so the profile moves to `userData` via `resolveUserRoot()`, seeded clean on first run | Installed apps cannot write inside their own bundle; dev runs keep using `user/cv.json` |
 
 ## 4. The map: every folder/file, what it owns
 
-Read this table and you know the whole system. "Called by" is your navigation hint when tracing a bug.
+"Called by" is your navigation hint when tracing a bug.
 
-| Path | Responsibility (single job) | In → Out | Depends on / called by |
+| Path | Responsibility | In → Out | Depends on / called by |
 |---|---|---|---|
 | [`core/cv_schema.js`](../core/cv_schema.js:1) | Defines the profile's legal shape | — → schema object | Used by [`validateCv()`](../core/validate_cv.js:15) |
 | [`core/validate_cv.js`](../core/validate_cv.js:15) | Checks data against the schema | data → `true` or throws with path | Used by editor, CLI, UI loads |
@@ -75,7 +74,7 @@ Read this table and you know the whole system. "Called by" is your navigation hi
 | [`build/`](../build/) | Packaging icons | — → app icon | Used by electron-builder config in [`package.json`](../package.json:26) |
 | [`dist/`](../dist/), [`release/`](../release/) | Generated build output / packaged binaries | — | Git-ignored; regenerate, never hand-edit |
 
-**Ignore for now:** [`core/build_cv.py`](../core/build_cv.py) and [`core/edit_cv.py`](../core/edit_cv.py) are the legacy Python prototype (pre-JS-core); [`ui/app.bundle.js`](../ui/app.bundle.js) is a stale pre-Vite bundle. Neither is part of the running app (see [`docs/architecture.md`](./architecture.md) §9).
+**Ignore for now:** [`ui/app.bundle.js`](../ui/app.bundle.js) is a stale pre-Vite bundle.
 
 ## 5. The three contracts you must master
 

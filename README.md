@@ -26,7 +26,9 @@ typoCV flips it around:
 
 ## Screenshots
 
-*Screenshots coming with the public launch — captures will live in `assets/screenshots/` (`editor.png`: editor with live preview, 1440×900 recommended; `templates.png`: template gallery). Until then, the fastest way to see typoCV is to run it: `npm run dev` opens the editor in your browser.*
+![Manual Selection & Preview](assets/screenshots/manual_selection_preview.png)
+
+*Demonstration previews rendered with unreal contributor data across all 14 layout templates and selection presets (stored in `assets/screenshots/`). Run `node scripts/generate_screenshots.js` to regenerate.*
 
 ## Get started
 

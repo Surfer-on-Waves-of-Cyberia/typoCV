@@ -24,7 +24,7 @@
 
 ## Workflow & Scope
 
-- Inspect existing files in `core/`, `docs/`, `templates/`, `scripts/`, and `ui/` before editing. Pick the correct layer first (see [`docs/developer_onboarding.md`](./developer_onboarding.md) §4 map); if a change seems to need two layers, stop and re-check the seam.
+- Inspect existing files in `core/`, `docs/`, `templates/`, `scripts/`, `ui/` and `apps/` before editing. Pick the correct layer first (see [`docs/developer_onboarding.md`](./developer_onboarding.md) §4 map); if a change seems to need two layers, stop and re-check the seam.
 - Keep each change focused on the single plan step requested; do not refactor unrelated files or expand scope into future steps.
 - If a change alters data contracts or schema behavior, present a brief plan and wait for confirmation before broad edits.
 - Branches: `main` is the stable release branch (tags cut from it); `develop` is the integration branch for unstable/in-progress work. Land work on `develop` first; merge to `main` only when stable and verified. Future-work plans live one-topic-per-file in [`docs/plans/`](./plans/README.md).

@@ -376,8 +376,11 @@ function cleanSeparators(html) {
   r = r.replace(/\u00b7(?:\s*\u00b7)+/g, '\u00b7');
   r = r.replace(/\|(?:\s*\|)+/g, '|');
   // Leading separator inside a block opening tag, or right after <br>
-  r = r.replace(/(<(?:div|p|td|span|h1|h2|h3)[^>]*>)\s*[\u00b7|]\s*/gi, '$1');
-  r = r.replace(/(<br\s*\/?>)\s*[\u00b7|]\s*/gi, '$1');
+  r = r.replace(/(<(?:div|p|td|span|h1|h2|h3)[^>]*>)\s*(?:[oO]\s*)?[\u00b7|]\s*/gi, '$1');
+  r = r.replace(/(<br\s*\/?>)\s*(?:[oO]\s*)?[\u00b7|]\s*/gi, '$1');
+  // Standalone orphaned single letter 'o' or 'O' right at start of block or before separator
+  r = r.replace(/(<(?:div|p|td|span)[^>]*>)\s*[oO]\s*([\u00b7|])/gi, '$1$2');
+  r = r.replace(/(<(?:div|p|td|span)[^>]*>)\s*[oO]\s*(?=[^<])/gi, '$1');
   // Trailing separator before a closing tag or <br>
   r = r.replace(/\s*[\u00b7|]\s*(?=<\/)/g, '');
   r = r.replace(/\s*[\u00b7|]\s*(?=<br\b)/gi, '');
