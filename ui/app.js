@@ -581,14 +581,15 @@ function renderFiltersLiveOverview() {
         items.forEach(item => {
           if (!item.id) return;
           totalItemsCount++;
-          const label = item.role || item.degree || item.title || item.name || item.id;
+          const mainText = item.role || item.degree || item.title || item.name || item.id;
+          const subText = item.organization || item.institution || item.group || item.date || "";
           
           const row = document.createElement("div");
           row.style.cssText = "display: flex; align-items: center; justify-content: space-between; background: var(--bg-color); border: 1px solid var(--border-color); padding: 6px 10px; border-radius: 4px; font-size: 0.75rem;";
 
           const info = document.createElement("div");
           info.style.cssText = "display: flex; gap: 8px; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;";
-          info.innerHTML = `<span class="badge secondary" style="background:#334155; color:var(--text-main);">${sec}</span> <strong style="color:var(--accent);">${item.id}</strong> <span style="color:var(--text-muted);">(${label})</span>`;
+          info.innerHTML = `<span class="badge secondary" style="background:#334155; color:var(--text-main);">${sec}</span> <strong style="color:var(--text-main);">${mainText}</strong> <span style="color:var(--text-muted);">${subText ? `(${subText})` : ''}</span>`;
 
           const btns = document.createElement("div");
           btns.style.cssText = "display: flex; gap: 4px; flex-shrink: 0;";
