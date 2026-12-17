@@ -82,13 +82,17 @@ function renderEducation(education) {
   if (!Array.isArray(education) || education.length === 0) return '';
   return education.map(item => {
     const location = cleanString(item.location);
+    const highlights = renderHighlights(item.highlights);
+    const details = renderHighlights(item.details);
     return `
     <table class="row-tbl">
       <tr>
         <td class="col-date">${escapeHtml(cleanString(item.date))}</td>
         <td class="col-body">
-          ${titleOrgHtml(cleanString(item.degree), cleanString(item.institution), ', ')}
+          ${titleOrgHtml(cleanString(item.degree), cleanString(item.institution), ' — ')}
           ${location ? `<div class="summary">${escapeHtml(location)}</div>` : ''}
+          ${highlights}
+          ${details}
         </td>
       </tr>
     </table>
@@ -96,21 +100,20 @@ function renderEducation(education) {
   }).join('');
 }
 
-/**
- * Renders education entries as flex/div items for templates like editorial_folio, mono_index, studio_patch, tty_term.
- * @param {Array} education
- * @returns {string}
- */
 function renderEducationDivs(education) {
   if (!Array.isArray(education) || education.length === 0) return '';
   return education.map(item => {
     const location = cleanString(item.location);
+    const highlights = renderHighlights(item.highlights);
+    const details = renderHighlights(item.details);
     return `
     <div class="entry">
       <div class="period">${escapeHtml(cleanString(item.date))}</div>
       <div class="content">
-        ${titleOrgHtml(cleanString(item.degree), cleanString(item.institution), ', ')}
+        ${titleOrgHtml(cleanString(item.degree), cleanString(item.institution), ' — ')}
         ${location ? `<div class="summary">${escapeHtml(location)}</div>` : ''}
+        ${highlights}
+        ${details}
       </div>
     </div>
   `;
