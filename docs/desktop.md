@@ -46,7 +46,7 @@ npm run start:electron
 5. **Export HTML.** Click **Export HTML**. The rendered HTML (from [`exportCv()`](../core/export.js:27)) is written to the `.html` path chosen in the native save dialog.
 6. **Export PDF.** Click **Export PDF**. The same rendered HTML is converted to PDF (see [PDF generation](#pdf-generation)) and written to the chosen `.pdf` path.
 
-Cancelling any native dialog is a silent no-op: no file is written, no alert is shown, and the current profile and preview are left untouched. Failures (for example an unwritable path) show a clear alert and likewise keep the current profile untouched. The separate **Export JSON** button keeps its browser behaviour (Blob download) in all modes.
+Cancelling any native dialog is a silent no-op: no file is written, no alert is shown, and the current profile and preview are left untouched. Failures (for example an unwritable path) show a clear alert and likewise keep the current profile untouched.
 
 ## Default profile location and user-chosen paths
 

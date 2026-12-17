@@ -336,26 +336,6 @@ function setupEventListeners() {
     });
   }
 
-  // Wire exportJsonBtn
-  const exportJsonBtn = document.getElementById("exportJsonBtn");
-  if (exportJsonBtn) {
-    exportJsonBtn.addEventListener("click", () => {
-      try {
-        const jsonStr = JSON.stringify(appState.profile, null, 2);
-        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        const filename = `${(appState.profile.basics?.fullName || "cv").toLowerCase().replace(/\s+/g, "_")}_profile.json`;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
-      } catch (err) {
-        alert(`Export JSON failed: ${err.message}`);
-      }
-    });
-  }
-
   // Wire resetStorageBtn
   const resetStorageBtn = document.getElementById("resetStorageBtn");
   if (resetStorageBtn) {
