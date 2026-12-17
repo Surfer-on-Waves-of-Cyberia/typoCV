@@ -143,7 +143,7 @@ To run the Web UI locally:
 ---
 
 ## 8. Known Limitations
-- **In-Memory State**: Profile modifications made in the Web UI exist in memory until saved. The browser cannot silently write to `user/cv.json`; saving uses the File System Access API (`showSaveFilePicker`) where available, with a JSON download fallback (Save JSON buttons).
+- **In-Memory State & Auto-Persistence**: Profile modifications made in the Web UI exist in memory until saved. In the Electron desktop shell, item additions, edits, and deletions automatically persist back to `user/cv.json` in the background via IPC (`profile:write`). In a plain browser, saving uses the File System Access API (`showSaveFilePicker`) where available, with a download fallback.
 - **Runtime Fetch Dependency**: Template files (`templates/*.html`) and the profile (`user/cv.json`) are fetched via HTTP from the served project root during development/runtime. The Vite production build does not bundle them, so they must be served alongside `dist/`; if a template fetch fails, the UI falls back to a minimal built-in template.
 - **PDF in Browser**: In a plain browser, the Export PDF button only shows CLI instructions (`weasyprint` via the CLI render bridge). In the Electron desktop shell, the same button exports a real PDF via `printToPDF()` (primary) with `weasyprint` as an optional PATH fallback — see [`docs/desktop.md`](./desktop.md).
 

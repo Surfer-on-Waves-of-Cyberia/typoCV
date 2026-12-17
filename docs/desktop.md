@@ -41,7 +41,7 @@ npm run start:electron
 
 1. **Launch.** The profile is loaded automatically (see [default profile location](#default-profile-location-and-user-chosen-paths)).
 2. **Edit.** Change fields in the editor (basics, experience, education, projects, skills, filters/tags). The live preview iframe re-renders on every input; a correctly rendered preview contains no raw `{{...}}` placeholders.
-3. **Save JSON.** Click **Save JSON**. A native save dialog opens (suggested name `<fullName>_profile.json` in `user/`). Confirming writes the current profile to the chosen `.json` path via the `profile:write` IPC handler, reads it back to validate it, reloads it into the editor, and shows a success alert.
+3. **Save JSON & Auto-Persistence.** Click **Save JSON** to explicitly save to a chosen path. Additionally, when running in the Electron desktop shell, **adding, editing, or deleting profile items** automatically persists the updated profile to `user/cv.json` in the background, keeping your changes stable across restarts.
 4. **Import JSON.** Click **Import JSON** to open a `.json` file through the native open dialog; the chosen profile replaces the current one and the preview re-renders.
 5. **Export HTML.** Click **Export HTML**. The rendered HTML (from [`exportCv()`](../core/export.js:27)) is written to the `.html` path chosen in the native save dialog.
 6. **Export PDF.** Click **Export PDF**. The same rendered HTML is converted to PDF (see [PDF generation](#pdf-generation)) and written to the chosen `.pdf` path.

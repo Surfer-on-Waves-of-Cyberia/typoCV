@@ -81,6 +81,18 @@ async function initApp() {
   renderAll();
 }
 
+// Helper to trigger automatic saving of the profile when mutated
+async function autoSaveProfile() {
+  if (!appState.profile) return;
+  if (window.electronAPI && typeof electronAPI.writeProfile === "function") {
+    try {
+      await electronAPI.writeProfile("user/cv.json", appState.profile);
+    } catch (err) {
+      console.warn("Auto-save profile failed:", err);
+    }
+  }
+}
+
 function setupPresetDropdown() {
   const select = document.getElementById("presetSelect");
   if (!select) return;
@@ -202,12 +214,14 @@ function setupEventListeners() {
   const bindAddBtn = (id, section, defaultItem) => {
     const btn = document.getElementById(id);
     if (btn) {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const newId = `${section.slice(0, 3)}_${Date.now()}`;
         try {
           appState.profile = addItem(appState.profile, section, { id: newId, visible: true, ...defaultItem });
           renderEditorLists();
+          renderFiltersLiveOverview();
           renderPreview();
+          await autoSaveProfile();
         } catch (err) { alert(err.message); }
       });
     }
@@ -816,7 +830,9 @@ function renderSectionList(sectionName, containerId, labelFn) {
       try {
         appState.profile = removeItem(appState.profile, sectionName, item.id);
         renderEditorLists();
+        renderFiltersLiveOverview();
         renderPreview();
+        autoSaveProfile();
       } catch (err) { alert(err.message); }
     });
 
@@ -973,7 +989,9 @@ function openEditModal(sectionName, item) {
       appState.profile = updateItem(appState.profile, sectionName, item.id, updates);
       modalOverlay.remove();
       renderEditorLists();
+      renderFiltersLiveOverview();
       renderPreview();
+      autoSaveProfile();
     } catch (err) {
       alert(`Validation error: ${err.message}`);
     }
