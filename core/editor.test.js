@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEmptyProfile, updateBasics, updateProfileField, addItem, removeItem, updateItem, reorderItem } from "./editor.js";
+import { createEmptyProfile, updateBasics, updateProfileField, addItem, removeItem, updateItem, reorderItem, getProfileSuggestions } from "./editor.js";
 import { validateCv } from "./validate_cv.js";
 
 test("createEmptyProfile returns default structure and is valid according to schema", () => {
@@ -298,6 +298,23 @@ test("reorderItem immutably reorders items within sections and maintains schema 
   assert.equal(validation.valid, true, `Validation failed: ${JSON.stringify(validation.errors)}`);
 });
 
+test("getProfileSuggestions extracts unique sorted tags and locations across profile items", () => {
+  const profile = {
+    ...createEmptyProfile(),
+    experience: [
+      { id: "e1", visible: true, role: "Dev", organization: "A", date: "2023", location: "Berlin, Germany", tags: ["js", "vue"] },
+      { id: "e2", visible: true, role: "Dev", organization: "B", date: "2024", location: "Remote", tags: ["js", "node"] }
+    ],
+    projects: [
+      { id: "p1", visible: true, title: "Proj", date: "2024", location: "Berlin, Germany", tags: ["vue", "react"] }
+    ]
+  };
+
+  const suggestions = getProfileSuggestions(profile);
+  assert.deepEqual(suggestions.tags, ["js", "node", "react", "vue"]);
+  assert.deepEqual(suggestions.locations, ["Berlin, Germany", "Remote"]);
+});
+
 test("editor operations reject invalid schema updates and preserve input profile immutability", () => {
   const profile = createEmptyProfile();
   const snapshot = JSON.stringify(profile);
@@ -305,17 +322,17 @@ test("editor operations reject invalid schema updates and preserve input profile
   // 1. Invalid updateBasics: schema requires fullName to be a non-empty string, passing empty or invalid type
   assert.throws(() => {
     updateBasics(profile, { fullName: "" });
-  }, /Schema validation failed/);
+  }, /Validation failed/);
 
   // 2. Invalid updateProfileField: locale format mismatch
   assert.throws(() => {
     updateProfileField(profile, "locale", "INVALID_LOCALE");
-  }, /Schema validation failed/);
+  }, /Validation failed/);
 
   // 3. Invalid addItem: missing required fields in experience item (e.g. role, organization, date)
   assert.throws(() => {
     addItem(profile, "experience", { id: "exp-bad", visible: true });
-  }, /Schema validation failed/);
+  }, /Validation failed/);
 
   // 4. Invalid updateItem: removing or invalidating required properties
   let validProfile = addItem(profile, "skills", { id: "skill-1", visible: true, name: "JavaScript" });
@@ -323,7 +340,7 @@ test("editor operations reject invalid schema updates and preserve input profile
 
   assert.throws(() => {
     updateItem(validProfile, "skills", "skill-1", { name: "" });
-  }, /Schema validation failed/);
+  }, /Validation failed/);
 
   // Verify input profiles remain completely unmutated across all failed operations
   assert.equal(JSON.stringify(profile), snapshot);

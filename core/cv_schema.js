@@ -27,14 +27,12 @@ export const cvSchema = {
     },
     tagArray: {
       type: "array",
-      minItems: 1,
       uniqueItems: true,
-      items: { type: "string", minLength: 1 }
+      items: { type: "string" }
     },
     stringList: {
       type: "array",
-      minItems: 1,
-      items: { type: "string", minLength: 1 }
+      items: { type: "string" }
     },
     experienceItem: {
       type: "object",
@@ -44,16 +42,15 @@ export const cvSchema = {
         id: { type: "string", minLength: 1 },
         visible: { type: "boolean" },
         tags: { $ref: "#/$defs/tagArray" },
-        role: { type: "string", minLength: 1 },
-        organization: { type: "string", minLength: 1 },
-        date: { type: "string", minLength: 1 },
-        startDate: { type: ["string", "null"], minLength: 1 },
-        endDate: { type: ["string", "null"], minLength: 1 },
-        location: { type: "string", minLength: 1 },
+        role: { type: "string" },
+        organization: { type: "string" },
+        date: { type: "string" },
+        startDate: { type: ["string", "null"] },
+        endDate: { type: ["string", "null"] },
+        location: { type: "string" },
         highlights: { $ref: "#/$defs/stringList" },
         links: {
           type: "array",
-          minItems: 1,
           items: { $ref: "#/$defs/linkItem" }
         }
       }
@@ -66,17 +63,16 @@ export const cvSchema = {
         id: { type: "string", minLength: 1 },
         visible: { type: "boolean" },
         tags: { "$ref": "#/$defs/tagArray" },
-        degree: { type: "string", minLength: 1 },
-        institution: { type: "string", minLength: 1 },
-        date: { type: "string", minLength: 1 },
-        startDate: { type: ["string", "null"], minLength: 1 },
-        endDate: { type: ["string", "null"], minLength: 1 },
-        location: { type: "string", minLength: 1 },
+        degree: { type: "string" },
+        institution: { type: "string" },
+        date: { type: "string" },
+        startDate: { type: ["string", "null"] },
+        endDate: { type: ["string", "null"] },
+        location: { type: "string" },
         details: { $ref: "#/$defs/stringList" },
         highlights: { $ref: "#/$defs/stringList" },
         links: {
           type: "array",
-          minItems: 1,
           items: { $ref: "#/$defs/linkItem" }
         }
       }
@@ -89,16 +85,15 @@ export const cvSchema = {
         id: { type: "string", minLength: 1 },
         visible: { type: "boolean" },
         tags: { $ref: "#/$defs/tagArray" },
-        title: { type: "string", minLength: 1 },
-        date: { type: "string", minLength: 1 },
-        startDate: { type: ["string", "null"], minLength: 1 },
-        endDate: { type: ["string", "null"], minLength: 1 },
-        location: { type: "string", minLength: 1 },
+        title: { type: "string" },
+        date: { type: "string" },
+        startDate: { type: ["string", "null"] },
+        endDate: { type: ["string", "null"] },
+        location: { type: "string" },
         highlights: { $ref: "#/$defs/stringList" },
         details: { $ref: "#/$defs/stringList" },
         links: {
           type: "array",
-          minItems: 1,
           items: { $ref: "#/$defs/linkItem" }
         }
       }

@@ -16,8 +16,8 @@ You only need to understand what each tool *does for this project* — not its i
 
 | Technology | What it is | What it does here | Where you see it |
 |---|---|---|---|
-| **JavaScript (ES modules)** | The programming language of the web; `import`/`export` connect files | The entire application logic and UI are plain JavaScript — no TypeScript, no framework | [`core/`](../core/), [`ui/app.js`](../ui/app.js:1) |
-| **JSON** | Plain-text structured data (`{ "key": value }`) | The user's profile is one JSON file; it is the product's single source of truth | [`docs/cv_example.json`](./cv_example.json), [`user/cv.json`](../user/cv.json) |
+| **JavaScript (ES modules)** | The programming language of the web; `import`/`export` connect files | The entire application logic and UI are plain, vanilla JavaScript | [`core/`](../core/), [`ui/app.js`](../ui/app.js:1) |
+| **JSON** | Plain-text structured data (`{ "key": value }`) | The user's profile is one JSON file | [`docs/cv_example.json`](./cv_example.json), [`user/cv.json`](../user/cv.json) |
 | **Node.js + npm** | JavaScript runtime outside the browser + package manager | Runs the CLI tools and tests; installs the three dev tools below | [`package.json`](../package.json:6) scripts |
 | **ajv** | A JSON Schema validator library | Checks that a profile matches the required shape before anything trusts it | [`core/validate_cv.js`](../core/validate_cv.js:15) |
 | **Vite** | Dev server + bundler for web apps | Serves the UI during development with live reload, and bundles it for production into [`dist/`](../dist/). Its essential job here: make the `ajv` import work in browsers | [`vite.config.js`](../vite.config.js:4), [`npm run dev`](../package.json:8) |
@@ -34,7 +34,7 @@ Every decision below exists to protect one property: **the same core logic must 
 
 | Decision | What it means in code | Why |
 |---|---|---|
-| **Pure, platform-agnostic core** | [`core/`](../core/) modules never touch the filesystem, `process`, or the DOM; they only transform data in → data out | One engine, three shells. A bug fix in `core/` fixes every platform at once |
+| **Pure, platform-agnostic core** | [`core/`](../core/) modules never touch the filesystem, `process`, or the DOM; they only transform data in - data out | A bug fix in `core/` fixes every platform at once |
 | **Immutable editing** | Edit helpers return a *new* profile object; inputs are never mutated ([`core/editor.js`](../core/editor.js:11)) | A rejected/invalid edit leaves the last valid profile intact; state changes are traceable |
 | **Validate at the boundary** | Every edit/load is checked against [`cvSchema`](../core/cv_schema.js:1) via [`validateCv()`](../core/validate_cv.js:15) | Bad data fails loudly at the door instead of corrupting renders later |
 | **Data sovereignty (local-first)** | Personal data lives only in [`user/`](../user/) (git-ignored) or the packaged app's `userData` folder; it is never committed or bundled | Privacy is the product's promise; also keeps contributors' test data synthetic |

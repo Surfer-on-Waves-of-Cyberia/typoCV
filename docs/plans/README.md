@@ -1,11 +1,6 @@
 # Plans
 
-Separate **contributor** plan documents for future / deferred work. (Owner-only trajectory, monetization, and popularization planning lives in gitignored `private/` — never commit it; customer-facing promises live only in the root `readme.md`.) Each topic lives in
-its own file here (the former monolithic `docs/roadmap.md` and the
-top-level `plans/` folder were retired on 2026-12-13 after Phase 6
-shipped in v1.1.0; completed-phase history is in git history and
-[`CHANGELOG.md`](../../CHANGELOG.md); the owner's personal trajectory
-notes live in gitignored `private/`).
+Separate **contributor** plan documents for future / deferred work.
 
 - [`signing.md`](./signing.md) — code signing for Windows/macOS binaries (SmartScreen/Gatekeeper).
 - [`tauri_evaluation.md`](./tauri_evaluation.md) — binary size, older devices, and evaluating Tauri vs Electron (modern UI + PDF constraints).

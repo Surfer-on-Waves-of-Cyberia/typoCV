@@ -1,4 +1,4 @@
-import { validateCv } from "./validate_cv.js";
+import { validateCv, formatValidationError } from "./validate_cv.js";
 
 /**
  * Creates a valid, schema-aligned empty CV object.
@@ -27,7 +27,8 @@ export function createEmptyProfile(options = {}) {
 
   const validation = validateCv(profile);
   if (!validation.valid) {
-    throw new Error(`Schema validation failed for created profile: ${JSON.stringify(validation.errors)}`);
+    const errorDetails = validation.errors.map(e => formatValidationError(e)).join("; ");
+    throw new Error(`Validation failed for created profile: ${errorDetails}`);
   }
 
   return profile;
@@ -40,8 +41,8 @@ export function createEmptyProfile(options = {}) {
 function assertValidProfile(profile) {
   const validation = validateCv(profile);
   if (!validation.valid) {
-    const errorDetails = validation.errors.map(e => `${e.path}: ${e.message}`).join("; ");
-    throw new Error(`Schema validation failed: ${errorDetails}`);
+    const errorDetails = validation.errors.map(e => formatValidationError(e)).join("; ");
+    throw new Error(`Validation failed: ${errorDetails}`);
   }
 }
 
@@ -383,4 +384,45 @@ export function reorderItem(profile, section, id, newIndex) {
 
   assertValidProfile(updated);
   return updated;
+}
+
+/**
+ * Extracts unique suggestion values for tags and locations across a user profile.
+ * Pure function: inspects profile collections without mutating input.
+ *
+ * @param {Object} profile - CV profile object
+ * @returns {{ tags: string[], locations: string[] }}
+ */
+export function getProfileSuggestions(profile) {
+  if (!profile || typeof profile !== "object") {
+    return { tags: [], locations: [] };
+  }
+
+  const tagsSet = new Set();
+  const locationSet = new Set();
+
+  const sections = ["experience", "education", "projects", "skills", "languages", "achievements"];
+  for (const section of sections) {
+    const items = profile[section];
+    if (Array.isArray(items)) {
+      for (const item of items) {
+        if (!item || typeof item !== "object") continue;
+        if (Array.isArray(item.tags)) {
+          for (const tag of item.tags) {
+            if (tag && typeof tag === "string" && tag.trim()) {
+              tagsSet.add(tag.trim());
+            }
+          }
+        }
+        if (typeof item.location === "string" && item.location.trim()) {
+          locationSet.add(item.location.trim());
+        }
+      }
+    }
+  }
+
+  return {
+    tags: Array.from(tagsSet).sort(),
+    locations: Array.from(locationSet).sort()
+  };
 }

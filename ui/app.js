@@ -1,4 +1,4 @@
-import { createEmptyProfile, updateBasics, updateProfileField, addItem, removeItem, updateItem, reorderItem } from "../core/editor.js";
+import { createEmptyProfile, updateBasics, updateProfileField, addItem, removeItem, updateItem, reorderItem, getProfileSuggestions } from "../core/editor.js";
 import { validateCv } from "../core/validate_cv.js";
 import { assembleCv, assembleWithPreset } from "../core/assembly.js";
 import { generatePreview, listSupportedTemplates } from "../core/preview.js";
@@ -877,24 +877,31 @@ function renderSectionList(sectionName, containerId, labelFn) {
 }
 
 function openEditModal(sectionName, item) {
+  const suggestions = getProfileSuggestions(appState.profile);
+  const tagOptionsHtml = suggestions.tags.map(t => `<option value="${t}">`).join("");
+  const locationOptionsHtml = suggestions.locations.map(l => `<option value="${l}">`).join("");
+
+  const tagDatalistHtml = `<datalist id="existingTagsList">${tagOptionsHtml}</datalist>`;
+  const locationDatalistHtml = `<datalist id="existingLocationsList">${locationOptionsHtml}</datalist>`;
+
   let fieldsHtml = "";
   if (sectionName === "experience") {
     fieldsHtml = `
       <div class="form-group"><label>Role</label><input type="text" id="modalFieldRole" value="${item.role || ""}"></div>
       <div class="form-group"><label>Organization</label><input type="text" id="modalFieldOrg" value="${item.organization || ""}"></div>
       <div class="form-group"><label>Date</label><input type="text" id="modalFieldDate" value="${item.date || ""}"></div>
-      <div class="form-group"><label>Location</label><input type="text" id="modalFieldLocation" value="${item.location || ""}"></div>
+      <div class="form-group"><label>Location</label><input type="text" id="modalFieldLocation" value="${item.location || ""}" list="existingLocationsList"></div>
       <div class="form-group full"><label>Highlights (one per line)</label><textarea id="modalFieldHighlights">${(item.highlights || []).join("\n")}</textarea></div>
-      <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="modalFieldTags" value="${(item.tags || []).join(", ")}"></div>
+      <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="modalFieldTags" value="${(item.tags || []).join(", ")}" list="existingTagsList"></div>
     `;
   } else if (sectionName === "education") {
     fieldsHtml = `
       <div class="form-group"><label>Degree</label><input type="text" id="modalFieldDegree" value="${item.degree || ""}"></div>
       <div class="form-group"><label>Institution</label><input type="text" id="modalFieldInstitution" value="${item.institution || ""}"></div>
       <div class="form-group"><label>Date</label><input type="text" id="modalFieldDate" value="${item.date || ""}"></div>
-      <div class="form-group"><label>Location</label><input type="text" id="modalFieldLocation" value="${item.location || ""}"></div>
+      <div class="form-group"><label>Location</label><input type="text" id="modalFieldLocation" value="${item.location || ""}" list="existingLocationsList"></div>
       <div class="form-group full"><label>Highlights (one per line)</label><textarea id="modalFieldHighlights">${(item.highlights || []).join("\n")}</textarea></div>
-      <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="modalFieldTags" value="${(item.tags || []).join(", ")}"></div>
+      <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="modalFieldTags" value="${(item.tags || []).join(", ")}" list="existingTagsList"></div>
     `;
   } else if (sectionName === "projects") {
     fieldsHtml = `
@@ -903,14 +910,14 @@ function openEditModal(sectionName, item) {
       <div class="form-group"><label>Date</label><input type="text" id="modalFieldDate" value="${item.date || ""}"></div>
       <div class="form-group"><label>URL</label><input type="text" id="modalFieldUrl" value="${item.url || ""}"></div>
       <div class="form-group full"><label>Highlights (one per line)</label><textarea id="modalFieldHighlights">${(item.highlights || []).join("\n")}</textarea></div>
-      <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="modalFieldTags" value="${(item.tags || []).join(", ")}"></div>
+      <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="modalFieldTags" value="${(item.tags || []).join(", ")}" list="existingTagsList"></div>
     `;
   } else if (sectionName === "skills") {
     fieldsHtml = `
       <div class="form-group"><label>Name</label><input type="text" id="modalFieldName" value="${item.name || ""}"></div>
       <div class="form-group"><label>Group</label><input type="text" id="modalFieldGroup" value="${item.group || ""}"></div>
       <div class="form-group"><label>Level</label><input type="text" id="modalFieldLevel" value="${item.level || ""}"></div>
-      <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="modalFieldTags" value="${(item.tags || []).join(", ")}"></div>
+      <div class="form-group"><label>Tags (comma-separated)</label><input type="text" id="modalFieldTags" value="${(item.tags || []).join(", ")}" list="existingTagsList"></div>
     `;
   }
 
@@ -928,6 +935,8 @@ function openEditModal(sectionName, item) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         ${fieldsHtml}
       </div>
+      ${tagDatalistHtml}
+      ${locationDatalistHtml}
       <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;">
         <button id="modalCancelBtn" class="secondary">Cancel</button>
         <button id="modalSaveBtn">Save Changes</button>
